@@ -1,0 +1,31 @@
+app = "its-over-2027"
+primary_region = "iad"
+
+[env]
+  MEDIA_URL = "https://jsh-2027.t3.tigrisfiles.io/"
+
+# Screens and phones meet in this one machine's memory, so there is only ever one, and it stays on
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 2000
+    hard_limit = 2500
+
+  [[http_service.checks]]
+    path = "/health"
+    interval = "15s"
+    timeout = "3s"
+    grace_period = "5s"
+
+[deploy]
+  strategy = "immediate"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

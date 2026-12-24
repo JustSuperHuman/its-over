@@ -1,0 +1,24 @@
+{
+  "name": "its-over",
+  "version": "1.0.0",
+  "private": true,
+  "description": "One year of AI, as a slideshow you drive from your phone.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test",
+    "update": "node update.js"
+  },
+  "dependencies": {
+    "uqr": "^0.1.3",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "tigris": "3.21.1"
+  }
+}

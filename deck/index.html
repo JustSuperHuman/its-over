@@ -1,0 +1,2109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>It’s Over</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="What one year of AI looked like, and what comes next.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="It’s Over">
+<meta property="og:description" content="What one year of AI looked like, and what comes next.">
+<meta property="og:url" content="https://justsuperhuman.com/2027">
+<meta property="og:image" content="https://justsuperhuman.com/2027/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/2027/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/2027/live.css">
+<script src="/2027/live.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Inter";src:url("/2027/fonts/Inter.woff2") format("woff2");font-weight:100 900;font-display:block}
+
+:root{
+  --ease:cubic-bezier(.16,1,.3,1);
+  --glide:cubic-bezier(.65,0,.15,1);
+  --nav:max(26px,env(safe-area-inset-bottom));
+  --ink:#f5f5f7;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden}
+body{font-family:"Inter",-apple-system,"SF Pro Display",system-ui,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+body.idle{cursor:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+body.idle button,body.idle a{cursor:none}
+
+/* Slides */
+#stage{position:fixed;inset:0;overflow:hidden}
+.slide{position:absolute;inset:0;contain:strict;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s .7s}
+.slide.on{opacity:1;visibility:visible;transition:opacity .5s ease}
+
+.media{position:absolute;inset:0;opacity:0;transform:scale(1.07);transition:opacity .5s ease,transform .7s ease}
+.slide.open .media{opacity:1;transform:none;transition:opacity .7s ease,transform 1.6s var(--ease)}
+.media video,.media .field{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media.fit video{inset:2.8vh auto auto 50%;width:auto;height:calc(100% - 2.8vh - var(--room,200px));max-width:94vw;transform:translateX(-50%);object-fit:contain;border-radius:20px}
+.media.fit.wide video{inset:var(--mid,42%) auto auto 50%;width:94vw;height:auto;max-height:calc(100% - 2.8vh - var(--room,200px));transform:translate(-50%,-50%)}
+.glow{position:absolute;inset:-12%;width:124%;height:124%;opacity:.42}
+
+.shade{position:absolute;inset:auto 0 0;height:46%;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  background:linear-gradient(to top,rgba(0,0,0,.88) 0,rgba(0,0,0,.74) 26%,rgba(0,0,0,.4) 55%,rgba(0,0,0,.12) 80%,transparent)}
+.media.fit~.shade{height:var(--room,200px)}
+.slide.open .shade{opacity:1}
+
+.bare .media video{object-fit:contain}.bare.open .shade{display:none}
+.slide.bare.open .caption{opacity:0;transition:transform .95s var(--glide),opacity .3s ease}
+body.idle:has(.slide.bare.on.open) :is(nav,#dots,#tools,#credit){opacity:0;transition:opacity .5s ease}
+
+/* Caption: opens centre stage, then glides down as the film appears */
+.caption{position:absolute;left:50%;bottom:calc(var(--nav) + 76px);white-space:nowrap;
+  font-size:var(--fs,40px);font-weight:600;line-height:1.15;letter-spacing:-.028em;
+  transform:translate(-50%,var(--rise,-38vh)) scale(var(--big,1.34));transform-origin:50% 50%}
+.slide.open .caption{transform:translate(-50%,0) scale(1);transition:transform .95s var(--glide)}
+.w{display:inline-block;white-space:pre;opacity:0;transform:translateY(.42em);filter:blur(10px)}
+.slide.on .w{opacity:1;transform:none;filter:none;
+  transition:opacity .6s ease,transform .9s var(--ease),filter .6s ease;transition-delay:calc(var(--i)*35ms + .06s)}
+.slide.swift .w{transition-delay:0s}
+.slide.swift .caption{transition:none}
+
+/* The title waits with a play mark. Next plays it. */
+.cue{position:absolute;left:0;right:0;top:62%;margin:auto;width:clamp(54px,8vh,112px);aspect-ratio:1;border-radius:50%;background:rgba(245,245,247,.15);display:grid;place-items:center;pointer-events:none;opacity:0;transform:scale(.8);transition:opacity .2s ease,transform .2s ease}
+.cue svg{width:36%;margin-left:8%;fill:var(--ink)}
+.slide.on:not(.open) .cue{opacity:1;transform:none;transition:opacity .45s ease .4s,transform .8s var(--ease) .4s}
+.slide.busy .cue{animation:busy 1s ease-in-out infinite alternate}
+@keyframes busy{to{opacity:.35}}
+
+/* Two names over a side-by-side film */
+.duo{position:absolute;left:3vw;right:3vw;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:var(--t2);font-weight:600;letter-spacing:-.02em}
+
+/* Graphs and lists. They share the space above the caption. */
+:root{--t1:clamp(13px,min(1.25vw,2.2vh),30px);--t2:clamp(16px,min(1.75vw,3.1vh),44px);--t3:clamp(28px,min(3.9vw,6.9vh),104px);--grow:#338ced;--fall:#e76624;--dim:#98989d}
+.board{position:absolute;inset:0 0 var(--room,200px)}
+.board svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.board text{font-family:inherit;fill:var(--ink);letter-spacing:-.02em}
+.board .soft{fill:var(--dim);font-weight:500;letter-spacing:-.005em}
+.board .big{font-weight:600;letter-spacing:-.04em}
+.board .rule{stroke:#6e6e73;stroke-width:1}
+.board .mark{stroke:var(--dim);stroke-width:1.5}
+.board .line{fill:none;stroke-width:var(--lw,3);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.002;stroke-dashoffset:1.002}
+.board .area{opacity:0}
+.board .late{opacity:0;transform:translateY(10px)}
+.board .dot-end{stroke:#000;stroke-width:3;opacity:0}
+.slide.open .line{stroke-dashoffset:0;transition:stroke-dashoffset var(--draw,2.8s) cubic-bezier(.45,.05,.25,1) calc(.35s + var(--d,0s))}
+.slide.open .area{opacity:.16;transition:opacity 1.6s ease calc(1.6s + var(--d,0s))}
+.slide.open .late{opacity:1;transform:none;transition:opacity .9s ease,transform 1.2s var(--ease);transition-delay:calc(var(--draw,2.8s) + var(--d,0s))}
+.slide.open .dot-end{opacity:1;transition:opacity .4s ease calc(var(--draw,2.8s) + .1s + var(--d,0s))}
+.probe{opacity:0;transition:opacity .2s;pointer-events:none}
+.probe.on{opacity:1}
+body.idle .probe{opacity:0}
+
+.cost{display:flex;flex-direction:column;justify-content:center;gap:8vh;padding:4vh 9vw 0}
+.board .veil{opacity:0}
+.slide.open .veil{opacity:1;transition:opacity 1.8s ease 1.6s}
+.cost p{font-size:var(--t2);font-weight:500;color:var(--dim);letter-spacing:-.015em}
+.cost div{display:flex;align-items:center;gap:1.6vw;margin-top:1.4vh}
+.cost i{flex:none;height:clamp(14px,3.3vh,44px);border-radius:0 6px 6px 0;background:var(--grow);width:calc((100% - 29vw)*var(--part));transform:scaleX(0);transform-origin:0 50%}
+.cost b{font-size:var(--t3);font-weight:600;letter-spacing:-.04em;line-height:1;opacity:0;white-space:nowrap}
+.slide.open .cost i{transform:none;transition:transform var(--t) cubic-bezier(.5,0,.15,1) var(--d)}
+.slide.open .cost b{opacity:1;transition:opacity .7s ease calc(var(--d) + var(--t) - .25s)}
+
+.split{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:4.2vh 11vw;padding-top:4vh}
+.split span,.list span{font-size:min(5.4vw,10vh);font-weight:600;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;opacity:0}
+.split span{position:relative;justify-self:start}
+.slide.open .split span{opacity:1;transition:opacity 1s ease}
+.split .out::after{content:"";position:absolute;left:-.06em;right:-.06em;top:.6em;height:.055em;border-radius:1em;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
+.slide.open .split .out{color:#6e6e73;transition:opacity 1s ease,color .9s ease calc(1.5s + var(--d))}
+.slide.open .split .out::after{transform:none;transition:transform .8s var(--glide) calc(1.3s + var(--d))}
+.list{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4.2vh;padding-top:4vh}
+.list span{transform:translateY(.3em);filter:blur(12px)}
+.slide.open .list span{opacity:1;transform:none;filter:none;transition:opacity 1s ease,transform 1.4s var(--ease),filter 1s ease;transition-delay:var(--d)}
+.slide.swift .board *,.slide.swift .board *::after{transition-duration:0s!important;transition-delay:0s!important}
+
+.board .bar{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
+.slide.open .bar{transform:none;transition:transform var(--t) cubic-bezier(.5,0,.15,1) calc(.2s + var(--d))}
+
+/* A post, word for word. The key phrases light up in turn. */
+.post{display:grid;place-items:center;container-type:size}
+.post article{font-size:min(2vw,4cqh);width:34.5em;padding:1.25em 1.5em 1.15em;border-radius:1em;background:#161617}
+.post header{display:flex;align-items:center;gap:.6em;margin-bottom:.95em;line-height:1.25;letter-spacing:-.015em}
+.post img{width:2.7em;height:2.7em;border-radius:50%}
+.post header strong{display:flex;align-items:center;gap:.25em;font-weight:600}
+.post header span{font-size:.82em;color:var(--dim)}
+.post svg{position:static;width:1em;height:1em}.post svg.x{margin-left:auto;align-self:flex-start;width:1.1em;height:1.1em;fill:var(--ink)}
+.post p{text-wrap:pretty;margin-top:.72em;line-height:1.34;letter-spacing:-.016em;font-weight:500;color:var(--dim)}
+.post p b{font-weight:600;color:var(--dim)}
+.slide.open .post p b{color:var(--ink);transition:color .7s ease calc(.7s + var(--d))}
+/* The jump to an unreleased model */
+.board .grid{stroke:#2c2c2e;stroke-width:1}
+.leap circle.was{fill:#aeaeb2}
+.leap .was{opacity:0}.slide.open .leap .was{opacity:1;transition:opacity .5s ease var(--d)}
+.leap .stem{stroke:var(--grow);stroke-width:3;stroke-linecap:round;stroke-dasharray:1.002;stroke-dashoffset:1.002;opacity:.55}
+.slide.open .leap .stem{stroke-dashoffset:0;transition:stroke-dashoffset .5s ease-in 2.7s}
+.leap .big{paint-order:stroke;stroke:#000;stroke-width:14px;stroke-linejoin:round}
+.leap .shot{fill:var(--grow);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);filter:drop-shadow(0 0 18px rgba(51,140,237,.75))}
+.slide.open .leap .shot{transform:none;transition:transform 1s var(--ease) 3.15s}
+/* A post and its reply */
+.thread{align-content:center;gap:1.6cqh}
+.thread article{font-size:min(2.1vw,4.3cqh);width:37em}
+.thread article+article{opacity:0;transform:translateY(1.4em)}
+.slide.open .thread article+article{opacity:1;transform:none;transition:opacity .8s ease 1.7s,transform 1.1s var(--ease) 1.7s}
+.slide.open .thread article+article b{transition-delay:2.6s}
+/* A word and its meaning */
+.entry{display:grid;place-items:center}
+.entry div{width:min(80vw,23em);font-size:calc(var(--t2)*1.36);line-height:1.36;letter-spacing:-.02em}
+.entry strong{font-size:3.1em;font-weight:700;letter-spacing:-.05em;line-height:1.05}
+.entry em{margin-left:.7em;color:var(--dim);font-style:normal;font-weight:500}
+.entry p{margin-top:.75em;font-weight:500;text-wrap:pretty}
+.entry small{display:block;margin-top:1.1em;font-size:.72em;font-weight:500;color:var(--dim)}
+.entry div>*{opacity:0}
+.slide.open .entry div>*{opacity:1;transition:opacity .9s ease .15s}.slide.open .entry p{transition-delay:.7s}.slide.open .entry small{transition-delay:1.6s}
+/* Photos of real signs */
+.signs{display:flex;justify-content:center;align-items:center;gap:1.3vw;padding:2.8vh max(3vw,calc((96.1vw - (97.2vh - var(--room,200px))*2.665)/2)) 0}
+.signs img{min-width:0;flex:var(--a) 1 0;width:0;aspect-ratio:var(--a);object-fit:cover;border-radius:16px;opacity:0;transform:translateY(5vh) scale(.94)}
+.slide.open .signs img{opacity:1;transform:none;transition:opacity .7s ease calc(.1s + var(--d)),transform 1.1s var(--ease) calc(.1s + var(--d))}
+/* The same flyer, asked for two ways */
+.flyers{display:flex;justify-content:center;gap:min(7vw,12vh);padding-top:3vh}
+.flyers figure{display:flex;flex-direction:column;align-items:center;gap:1.7vh}
+.flyers figcaption{font-size:var(--t2);font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.flyers figure>:last-child{height:calc(95.3vh - var(--room,200px) - var(--t2)*1.25);aspect-ratio:2/3;border-radius:14px;overflow:hidden;object-fit:cover}
+.flyers figure>div{position:relative;background:#fff0d2}
+.flyers figure:last-child figcaption{opacity:0}.slide.open .flyers figure:last-child figcaption{opacity:1;transition:opacity .7s ease 1.1s}
+.pc{opacity:0;transform-box:fill-box;transform-origin:50% 60%;transform:scale(.7)}
+.pc.drop{transform:translateY(-60%)}.pc.rise{transform:translateY(70px)}.pc.up{transform:translateY(100%)}.pc.burst{transform:scale(0) rotate(-50deg);transform-origin:50% 50%}
+.slide.open .pc{opacity:1;transform:none;transition:opacity .35s ease,transform .8s var(--ease);transition-delay:calc(1.3s + var(--n)*.24s)}
+/* The two switches */
+.switches{display:grid;place-items:center}
+.switches article{width:min(86vw,25em);font-size:calc(var(--t2)*1.22);padding:.5em 1.35em;border-radius:1.15em;background:#161617}
+.switches article>div{display:flex;align-items:center;gap:1em;padding:1.15em 0}
+.switches article>div+div{border-top:1px solid #2c2c2e}
+.board.switches svg{position:static;flex:none;width:1.9em;height:1.9em;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.switches p{flex:1;min-width:0;line-height:1.3;letter-spacing:-.02em}.switches b{display:block;font-weight:600}.switches span{font-size:.7em;font-weight:500;color:var(--dim);letter-spacing:-.01em}
+.switches i{position:relative;flex:none;width:3.1em;height:1.85em;border-radius:1em;background:#48484a}
+.switches i::after{content:"";position:absolute;left:.14em;top:.14em;width:1.57em;height:1.57em;border-radius:50%;background:#fff;box-shadow:0 .1em .3em rgba(0,0,0,.35)}
+.slide.open .switches i{background:#30d158;transition:background .35s ease var(--d)}
+.slide.open .switches i::after{transform:translateX(1.25em);transition:transform .45s var(--glide) var(--d)}
+/* A day of new apps */
+.board>canvas{position:absolute;inset:0;width:100%;height:100%}
+.swarm p{position:absolute;left:0;right:0;top:3.6vh;display:flex;justify-content:center;align-items:baseline;gap:.5em;font-size:var(--t2);font-weight:500;color:var(--dim);letter-spacing:-.02em;white-space:nowrap}
+.swarm b{font-size:var(--t3);line-height:1;font-weight:600;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums}
+.post footer{margin-top:1.05em;font-size:.78em;font-weight:500;color:var(--dim)}
+
+/* Quiz: the question opens centre stage and rises, then the scores race */
+.ask{position:absolute;left:50%;top:7vh;white-space:nowrap;font-size:var(--fs,46px);font-weight:600;line-height:1.15;letter-spacing:-.034em;transform:translate(-50%,var(--drop,34vh)) scale(var(--big,1.3))}
+.slide.open .ask{transform:translate(-50%,0) scale(1);transition:transform 1.35s var(--glide)}
+.note{position:absolute;left:5vw;right:5vw;top:var(--under,16vh);text-align:center;text-wrap:balance;font-size:var(--t2);line-height:1.3;font-weight:500;letter-spacing:-.015em;color:var(--dim)}
+.quiz{--pw:min(54vh,40vw);--nw:10vh;--answer:var(--fall)}
+.quiz.least{--answer:var(--grow)}
+.picks{position:absolute;left:7vw;width:86vw;top:var(--head,22vh);bottom:var(--room,200px);display:flex;flex-direction:column;justify-content:center;gap:1.9vh;transform:translateX(calc(43vw - var(--pw)/2))}
+.tell .picks{transform:none;transition:transform 1.1s var(--glide)}
+.row{--len:calc((86vw - var(--pw) - 1.8vw - var(--nw))*var(--n)/50);display:flex;align-items:center}
+.pick{flex:none;display:flex;align-items:center;gap:2.2vh;width:var(--pw);height:10.2vh;padding:0 2.8vh;border-radius:2.7vh;background:#1c1c1e;font-size:min(4.2vh,3.1vw);font-weight:600;letter-spacing:-.03em;white-space:nowrap;
+  opacity:0;transform:translateY(2.4vh);transition:background .25s,color .6s,box-shadow .25s}
+.pick em{font-style:normal;font-weight:500;color:var(--dim);width:.9em;transition:color .6s}
+.slide.open .pick{opacity:1;transform:none;transition:opacity .8s ease calc(.45s + var(--k)*.12s),transform 1.1s var(--ease) calc(.45s + var(--k)*.12s),background .25s,color .6s,box-shadow .25s}
+.pick:hover{background:#323236}
+.tell .pick{pointer-events:none}.tell .pick:hover{background:#1c1c1e}
+.row i{flex:none;margin-left:1.8vw;height:5vh;width:var(--len);border-radius:0 6px 6px 0;background:#636366;transform:scaleX(var(--g,0));transform-origin:0 50%;transition:background .6s}
+.row b{flex:none;padding-left:1.8vh;font-size:min(5.2vh,6vw);font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:var(--dim);opacity:0;transform:translateX(calc((var(--g,0) - 1)*var(--len)));transition:opacity .4s ease .6s,color .6s}
+.tell .row b{opacity:1}
+.mine .pick{box-shadow:0 0 0 2px var(--ink)}
+.told .pick{color:var(--dim)}
+.told .win .pick,.told .win .pick:hover{background:var(--ink);color:#000;transition:background .3s,color .1s .05s}.told .win .pick em{color:#6e6e73}
+.told .win i{background:var(--answer)}.told .win b{color:var(--ink)}
+.unit{position:absolute;left:calc(var(--pw) + 1.8vw);bottom:100%;margin-bottom:-.4vh;font-size:var(--t1);font-weight:500;color:var(--dim);white-space:nowrap;opacity:0;transition:opacity .6s ease}
+.tell .unit{opacity:1;transition-delay:.7s}
+.quiz .caption{transform:translate(-50%,0)}
+.quiz:not(.told) .caption .w{opacity:0;transform:translateY(.42em);filter:blur(10px);transition:none}
+
+/* Every job in the study, one dot each */
+.jobs circle{opacity:0;transform:translateY(-14px)}
+.slide.open .jobs circle{opacity:1;transform:none;transition:opacity .5s ease calc(.2s + var(--x)*1.4s),transform .7s var(--ease) calc(.2s + var(--x)*1.4s)}
+.slide.open .jobs .calm circle{transition:opacity .3s ease}
+.slide.open .jobs .seek circle:not(.hit){opacity:.2}
+.jobs .ring{fill:#fff;stroke:#000;stroke-width:2.5}
+.jobs .pin{transition:opacity .4s ease}
+.jobs .pin line{stroke:#fff;stroke-width:1.5}
+.call{position:absolute;left:0;top:0;width:max-content;max-width:min(38vw,620px);text-align:center;text-wrap:balance;pointer-events:none;opacity:0;transition:opacity .4s ease}
+.call.on,.jobs .pin.on{opacity:1}.jobs .pin{opacity:0}
+.slide .call.on.glide,.slide.swift .board .call.on.glide{transition:transform .9s var(--glide),opacity .4s ease!important}
+.call strong{display:block;font-size:var(--t2);font-weight:600;letter-spacing:-.025em;line-height:1.15}
+.call span{display:block;margin-top:.35em;font-size:var(--t1);font-weight:500;color:var(--dim)}
+.finder{position:absolute;right:7%;top:5vh;width:clamp(320px,29vw,520px);font-size:max(16px,var(--t1));letter-spacing:-.012em}
+.finder label{display:flex;align-items:center;gap:10px;height:2.9em;padding:0 1.1em;border-radius:1.45em;background:#2c2c2e;cursor:text;transition:background .2s}
+.finder label:hover,.finder label:focus-within{background:#3a3a3c}
+.finder label svg{position:static;flex:none;width:1.15em;height:1.15em;fill:none;stroke:var(--dim);stroke-width:2;stroke-linecap:round}
+.finder input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-weight:500;letter-spacing:inherit;user-select:text;-webkit-user-select:text}
+.finder input::placeholder{color:#aeaeb2;opacity:1}
+.finder ol{list-style:none;margin-top:8px;padding:6px;border-radius:1.2em;background:#1c1c1e}
+.finder ol:empty{display:none}
+.finder li{color:var(--dim);padding:.55em .8em}
+.finder li:has(button){padding:0}
+.finder li button{display:flex;justify-content:space-between;gap:1em;width:100%;padding:.55em .8em;border-radius:.85em;text-align:left;font-weight:500}
+.finder li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finder li span+span{flex:none}
+.finder li button:hover{background:#2c2c2e}.finder li .cur{background:#3a3a3c}
+
+/* Statement slides */
+.statement{display:grid;place-items:center;align-content:center;text-align:center;padding:0 6vw 7vh}
+.statement h1,.statement h2{letter-spacing:-.045em;line-height:1.04;font-weight:700;text-wrap:balance}
+.statement h1{font-size:clamp(64px,13vw,290px);letter-spacing:-.042em}
+.statement h2{font-size:clamp(38px,6.4vw,150px)}
+.statement .w{transform:translateY(.18em) scale(1.04);filter:blur(22px);padding:.06em .08em .16em;margin:0 -.08em;
+  background:linear-gradient(100deg,#fff 0 38%,#8e8e93 50%,#fff 62% 100%) 100% 0/320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.statement.on .w{transition:opacity 1.5s ease,transform 2.2s var(--ease),filter 1.6s var(--ease);transition-delay:calc(var(--i)*105ms + .12s);
+  animation:sheen 3.4s 1.1s var(--glide) both}
+.more{max-width:36em;margin-top:1.5em;font-size:clamp(19px,2.15vw,50px);line-height:1.4;font-weight:500;letter-spacing:-.018em;color:#a1a1a6;text-wrap:balance;opacity:0;transform:translateY(.5em)}
+.statement.on .more{opacity:1;transform:none;transition:opacity .9s ease .95s,transform 1.2s var(--ease) .95s}
+.statement:not(.on) .line{transform:scale(1.06);transition:transform .8s ease}
+.nth{margin-bottom:.62em;font-size:clamp(24px,3.1vw,74px);line-height:1.1;font-weight:600;letter-spacing:-.035em;color:#ffb871;opacity:0;transform:translateY(.4em)}
+.statement.on .nth{opacity:1;transform:none;transition:opacity .7s ease .05s,transform 1s var(--ease) .05s}
+.statement.on:has(.nth) .w{transition-delay:calc(var(--i)*85ms + .5s);animation-delay:1.5s}
+.statement.on .nth~.more{transition-delay:1.35s}
+@media (max-width:1400px){.dot.far{display:none}}
+.focus h2{font-size:clamp(44px,min(8vw,15vh),190px);line-height:1.08}
+.on-what{position:relative;margin-bottom:.35em;font-size:clamp(24px,min(3.1vw,6vh),74px);line-height:1.1;font-weight:600;letter-spacing:-.035em;color:#ffb871;opacity:0}
+.statement.on .on-what{opacity:1;transition:opacity 1.1s ease .5s}
+.focus h2,.focus .more{position:relative}
+.focus .more{margin-top:1.35em;color:#e8e8ed}
+.statement.focus.on .more{transition-delay:6.1s}
+.pull{display:block;opacity:0}
+.statement.on .pull{animation:haze 1.3s ease .9s both,pull 1.5s var(--glide) calc(2.3s + var(--k)*1.05s) forwards}
+@keyframes haze{from{opacity:0;filter:blur(.34em)}to{opacity:.4;filter:blur(.2em)}}
+@keyframes pull{from{opacity:.4;filter:blur(.2em)}to{opacity:1;filter:blur(0)}}
+.lights{position:absolute;inset:-3%}
+.statement.on .lights{animation:drift 16s ease-in-out infinite alternate}
+.lights i{position:absolute;width:calc(var(--r)*1vmax);height:calc(var(--r)*1vmax);margin:calc(var(--r)*-.5vmax);border-radius:50%;opacity:0;transform:scale(.06);
+  background:radial-gradient(circle closest-side,rgba(var(--c),.62),rgba(var(--c),.72) 78%,rgba(var(--c),.95) 90%,rgba(var(--c),0))}
+.statement.on .lights i{animation:spark .9s ease calc(.25s + var(--k)*.06s) both,bloom 4.2s var(--glide) 2.1s forwards}
+@keyframes spark{from{opacity:0;transform:scale(.06)}to{opacity:1;transform:scale(.06)}}
+@keyframes bloom{from{opacity:1;transform:scale(.06)}to{opacity:var(--o);transform:none}}
+@keyframes drift{from{transform:translate(-.8%,.6%)}to{transform:translate(.8%,-.6%)}}
+@media (prefers-reduced-motion:reduce){.statement.on .lights,.statement.on .lights i,.statement.on .pull{animation:none}.statement.on .pull{opacity:1}.statement.on .lights i{opacity:var(--o);transform:none}}
+.half{display:block;text-wrap:balance}
+.from{display:flex;align-items:center;gap:.6em;margin-top:1.9em;font-size:clamp(17px,1.9vw,44px);font-weight:500;letter-spacing:-.018em;color:#a1a1a6;opacity:0}
+.from img{width:2.3em;height:2.3em;border-radius:50%}
+.statement.on .from{opacity:1;transition:opacity 1s ease 3.3s}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+
+/* Nav */
+nav{position:fixed;inset:auto 0 0;padding:0 28px var(--nav);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;z-index:5;pointer-events:none}
+nav>*{pointer-events:auto}
+.pill{display:flex;align-items:center;height:44px;border-radius:22px;background:rgba(66,66,69,.62);
+  -webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px)}
+#dots{padding:0 13px}
+.dot{display:grid;place-items:center;height:44px;padding:0 4px}
+.dot i{display:block;width:8px;height:8px;border-radius:4px;background:rgba(245,245,247,.42);overflow:hidden;transition:width .7s var(--ease),background .3s}
+.dot:hover i{background:rgba(245,245,247,.8)}
+.dot[aria-current=true] i{width:46px;background:rgba(245,245,247,.34)}
+.dot b{display:block;width:100%;height:100%;border-radius:4px;background:var(--ink);transform:translateX(-101%)}
+.dot[aria-current=true].still b{transform:none;transition:transform .8s var(--ease)}
+#credit{justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;letter-spacing:-.005em;
+  color:rgba(245,245,247,.72);text-decoration:none;opacity:0;transition:opacity .5s ease,color .2s}
+#credit.show{opacity:1}
+#credit:hover{color:#fff}
+#tools{justify-self:end;padding:0 6px;gap:2px}
+#tools button{display:grid;place-items:center;width:36px;height:36px;border-radius:18px;transition:background .2s,opacity .3s}
+#tools button:hover{background:rgba(255,255,255,.14)}
+#tools button:disabled{opacity:.32;pointer-events:none}
+#tools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#tools svg .solid{fill:currentColor}
+[data-on="0"] .a,[data-on="1"] .b{display:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.dot:focus-visible{outline-offset:-8px;border-radius:14px}
+
+@media (max-width:1840px){
+  #dots{padding:0 10px}.dot{padding:0 2px}.dot i{width:5.5px;height:5.5px}.dot[aria-current=true] i{width:32px}
+}
+@media (max-width:820px){
+  nav{grid-template-columns:1fr auto;padding-inline:14px;gap:10px}
+  .board.cost{padding-inline:7vw}.cost i{width:calc((100% - 50vw)*var(--part))}.cost div{gap:3vw}
+  #credit{position:absolute;left:14px;right:14px;justify-self:stretch;bottom:calc(var(--nav) + 50px);text-align:center;font-size:11px}
+  .caption{bottom:calc(var(--nav) + 82px)}
+  #dots{padding:0 8px;min-width:0}
+  .post article{font-size:min(4vw,2.85cqh);width:88vw}
+  .dot.far{display:none}
+  .signs{flex-wrap:wrap;align-content:center;gap:2.4vw;padding-inline:5vw}.signs img{flex:0 0 min(calc(50% - 1.2vw),26vh);aspect-ratio:.61}.signs img:nth-child(n+3){aspect-ratio:.715}
+  .flyers{gap:4vw;align-items:center}.flyers figure{width:43vw}.flyers figure>:last-child{height:auto;width:100%}.flyers figcaption{font-size:3.3vw}
+  .entry div{font-size:5.2vw;width:84vw}.switches article{font-size:4.7vw;width:90vw}
+  .quiz{--pw:51vw;--nw:12vw}.pick{font-size:min(4.2vh,4.1vw);padding:0 3vw;gap:2vw}.finder{left:7%;right:7%;top:3vh;width:auto}.call{max-width:76vw}.asking .call,.asking .pin line{display:none}.finder li:nth-child(n+4){display:none}
+  .dot{flex:1 1 0;min-width:0;padding:0 1px}.dot i{width:min(100%,6px);height:auto;aspect-ratio:1}.dot[aria-current=true]{flex:0 0 24px}.dot[aria-current=true] i{width:22px;height:5px;aspect-ratio:auto}
+  #tools{padding:0 2px;gap:0}#tools button{width:32px}
+  #full{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .media,.w,.caption,.statement .w,.board *:not(.call){transform:none!important;filter:none!important;animation:none!important}
+  .caption,.ask{transform:translate(-50%,0)!important}
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite"></main>
+
+<nav aria-label="Slides">
+  <a id="credit" target="_blank" rel="noopener"></a>
+  <div id="dots" class="pill"></div>
+  <div id="tools" class="pill">
+    <button id="play" data-on="1" aria-label="Pause">
+      <svg class="a" viewBox="0 0 24 24"><rect class="solid" x="6.5" y="5" width="3.4" height="14" rx="1"/><rect class="solid" x="14.1" y="5" width="3.4" height="14" rx="1"/></svg>
+      <svg class="b" viewBox="0 0 24 24"><path class="solid" d="M8 5.2v13.6L19 12z"/></svg>
+    </button>
+    <button id="sound" data-on="1" aria-label="Mute">
+      <svg class="a" viewBox="0 0 24 24"><path class="solid" d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+      <svg class="b" viewBox="0 0 24 24"><path class="solid" d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/><path d="m16 9.7 4.6 4.6m0-4.6L16 14.3"/></svg>
+    </button>
+    <button id="full" data-on="1" aria-label="Full screen">
+      <svg class="a" viewBox="0 0 24 24"><path d="M9 4.5H4.5V9M15 4.5h4.5V9M9 19.5H4.5V15M15 19.5h4.5V15"/></svg>
+      <svg class="b" viewBox="0 0 24 24"><path d="M4.5 9H9V4.5M19.5 9H15V4.5M4.5 15H9v4.5M19.5 15H15v4.5"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- 785 US jobs and their AI score out of 100. Source: github.com/microsoft/working-with-ai -->
+<script type="text/plain" id="jobs">
+49.22 Interpreters and Translators
+46.21 Historians
+45.43 Writers and Authors
+44.87 Sales Representatives of Services
+41.94 Computer Numerically Controlled Tool Programmers
+40.93 Broadcast Announcers and Radio Disc Jockeys
+40.78 Customer Service Representatives
+40.45 Telemarketers
+39.10 Political Scientists
+38.62 Mathematicians
+38.27 News Analysts, Reporters, and Journalists
+37.62 Passenger Attendants
+37.30 Technical Writers
+37.20 Concierges
+36.90 Proofreaders and Copy Markers
+36.75 Editors
+36.70 Business Professors
+36.53 Public Relations Specialists
+35.72 Data Scientists
+35.52 Personal Financial Advisors
+35.31 Web Developers
+35.30 Advertising Sales Agents
+35.29 Management Analysts
+35.24 Geographers
+34.97 Brokerage Clerks
+34.97 Market Research Analysts and Marketing Specialists
+34.91 Economics Professors
+34.59 Public Safety Telecommunicators
+34.38 Counter and Rental Clerks
+34.21 Telephone Operators
+34.09 Library Science Professors
+33.99 Tax Examiners and Collectors, and Revenue Agents
+33.94 Political Science Professors
+33.82 Philosophy and Religion Professors
+33.75 Models
+33.58 Other Mathematical Science Occupations
+33.39 Computer User Support Specialists
+33.37 Criminal Justice and Law Enforcement Professors
+33.37 Child, Family, and School Social Workers
+33.34 Foreign Language and Literature Professors
+33.24 History Professors
+33.13 Area, Ethnic, and Cultural Studies Professors
+33.12 Reservation and Transportation Ticket Agents and Travel Clerks
+33.10 Engineering Professors
+33.07 Agricultural Sciences Professors
+33.04 English Language and Literature Professors
+33.03 Computer Science Professors
+32.98 Urban and Regional Planners
+32.97 Education Professors
+32.93 Other Social Scientists and Related Workers
+32.87 Architecture Professors
+32.77 Economists
+32.77 Software Quality Assurance Analysts and Testers
+32.70 Sociology Professors
+32.57 Social Work Professors
+32.56 Law Professors
+32.52 Art, Drama, and Music Professors
+32.51 Educational, Guidance, and Career Counselors and Advisors
+32.44 Farm and Home Management Educators
+32.34 Forestry and Conservation Science Professors
+32.34 Anthropology and Archeology Professors
+32.21 Recreation and Fitness Studies Professors
+32.19 Family and Consumer Sciences Professors
+32.16 Geography Professors
+32.14 Atmospheric and Space Scientists
+32.07 Order Clerks
+31.80 Statistical Assistants
+31.72 Communications Professors
+31.60 Tour and Travel Guides
+31.50 Data Entry Keyers
+31.50 Statisticians
+31.48 Health Specialties Professors
+31.48 Computer Hardware Engineers
+31.38 Instructional Coordinators
+31.35 Sales Representatives, Wholesale and Manufacturing, Technical and Scientific Products
+31.26 Computer Systems Analysts
+31.20 Database Architects
+31.16 Tax Preparers
+31.12 Genetic Counselors
+31.07 Desktop Publishers
+31.00 Computer Programmers
+30.98 Psychology Professors
+30.90 Demonstrators and Product Promoters
+30.84 Electrical and Electronics Drafters
+30.75 Operations Research Analysts
+30.69 Insurance Claims and Policy Processing Clerks
+30.69 Health Information Technologists and Medical Registrars
+30.62 Physics Professors
+30.57 New Accounts Clerks
+30.52 Environmental Science Professors
+30.50 Hosts and Hostesses, Restaurant, Lounge, and Coffee Shop
+30.49 Sales Representatives, Wholesale and Manufacturing
+30.21 Computer Network Support Specialists
+29.87 Retail Salespersons
+29.82 Bioengineers and Biomedical Engineers
+29.79 Switchboard Operators, Including Answering Service
+29.78 Cashiers
+29.78 Other Computer Occupations
+29.74 Database Administrators
+29.71 Atmospheric, Earth, Marine, and Space Sciences Professors
+29.70 Sales Engineers
+29.67 Community Health Workers
+29.64 Mathematical Science Professors
+29.61 Nursing Professors
+29.40 Web and Digital Interface Designers
+29.16 Tutors
+29.08 First-Line Supervisors of Personal Service Workers
+28.85 Credit Counselors
+28.85 Probation Officers and Correctional Treatment Specialists
+28.74 Amusement and Recreation Attendants
+28.63 Sociologists
+28.52 Gambling Dealers
+28.46 Correspondence Clerks
+28.32 Eligibility Interviewers, Government Programs
+28.30 Loan Interviewers and Clerks
+28.10 Astronomers
+28.00 Clergy
+27.84 Financial and Investment Analysts
+27.83 Pharmacists
+27.82 Software Developers
+27.60 Archivists
+27.47 School Bus Monitors
+27.39 Electronics Engineers
+27.18 Insurance Appraisers, Auto Damage
+27.09 Fashion Designers
+26.90 Legislators
+26.89 Agents and Business Managers of Artists, Performers, and Athletes
+26.70 Biological Science Professors
+26.48 Real Estate Sales Agents
+26.48 Word Processors and Typists
+26.44 Medical Records Specialists
+26.24 Calibration Technologists and Technicians
+26.20 Animal Scientists
+26.11 Executive Secretaries and Executive Administrative Assistants
+26.11 Waiters and Waitresses
+26.04 Cooks, Private Household
+25.95 First-Line Supervisors of Gambling Services Workers
+25.90 Food Scientists and Technologists
+25.84 Production, Planning, and Expediting Clerks
+25.74 Industrial-Organizational Psychologists
+25.73 Mechanical Engineers
+25.66 Door-to-Door Sales Workers, News and Street Vendors, and Related Workers
+25.65 Secretaries and Administrative Assistants
+25.65 Procurement Clerks
+25.61 Library Technicians
+25.54 Social and Human Service Assistants
+25.47 Cost Estimators
+25.43 Librarians and Media Collections Specialists
+25.33 Entertainment and Recreation Managers
+25.33 Industrial Engineers
+25.25 Disc Jockeys
+25.25 Network and Computer Systems Administrators
+25.20 Computer Network Architects
+25.15 Biochemists and Biophysicists
+25.14 First-Line Supervisors of Entertainment and Recreation Workers
+25.05 File Clerks
+25.02 First-Line Supervisors of Production and Operating Workers
+24.99 Chemistry Professors
+24.98 Tellers
+24.94 Real Estate Brokers
+24.93 Animal Caretakers
+24.87 Gambling and Sports Book Writers and Runners
+24.81 Curators
+24.79 Court, Municipal, and License Clerks
+24.71 Loan Officers
+24.63 Photographers
+24.58 Other Financial Specialists
+24.55 First-Line Supervisors of Office and Administrative Support Workers
+24.55 Materials Scientists
+24.41 Bookkeeping, Accounting, and Auditing Clerks
+24.37 Parts Salespersons
+24.28 Art Directors
+24.18 Office Clerks, General
+24.17 Training and Development Specialists
+24.12 Financial Risk Specialists
+24.06 Receptionists and Information Clerks
+24.04 Other Biological Scientists
+24.03 Set and Exhibit Designers
+23.98 Health and Safety Engineers
+23.86 Flight Attendants
+23.75 Chemists
+23.69 Travel Agents
+23.56 Hotel, Motel, and Resort Desk Clerks
+23.46 Physicists
+23.42 Hydrologic Technicians
+23.41 Budget Analysts
+23.32 Bill and Account Collectors
+23.24 Interviewers
+23.23 Rehabilitation Counselors
+23.18 Securities, Commodities, and Financial Services Sales Agents
+23.17 Dispatchers
+23.08 Marriage and Family Therapists
+23.02 Meter Readers, Utilities
+22.91 Substitute Teachers, Short-Term
+22.89 Property Appraisers and Assessors
+22.82 Graphic Designers
+22.78 Aerospace Engineering and Operations Technologists and Technicians
+22.78 Insurance Sales Agents
+22.51 Mechanical Engineering Technologists and Technicians
+22.50 Mining and Geological Engineers, Including Mining Safety Engineers
+22.29 Billing and Posting Clerks
+22.27 School Psychologists
+22.21 Public Relations Managers
+22.21 Architectural and Civil Drafters
+22.20 Information Security Analysts
+22.17 Athletes and Sports Competitors
+22.13 Dietitians and Nutritionists
+22.11 Ushers, Lobby Attendants, and Ticket Takers
+21.88 Postal Service Clerks
+21.85 Other Business Operations Specialists
+21.84 Landscape Architects
+21.83 Directors, Religious Activities and Education
+21.83 Payroll and Timekeeping Clerks
+21.83 Gambling Cage Workers
+21.76 Surveying and Mapping Technicians
+21.70 Human Resources Assistants
+21.48 Teaching Assistants, Postsecondary
+21.20 Zoologists and Wildlife Biologists
+21.14 Transportation Security Screeners
+21.14 Clinical and Counseling Psychologists
+21.13 Other Engineers
+20.96 Cargo and Freight Agents
+20.95 Nuclear Engineers
+20.92 Bailiffs
+20.90 Commercial and Industrial Designers
+20.83 Environmental Engineers
+20.71 Lighting Technicians
+20.71 Claims Adjusters, Examiners, and Investigators
+20.68 Legal Secretaries and Administrative Assistants
+20.67 Interior Designers
+20.62 Electrical and Electronics Repairers, Commercial and Industrial Equipment
+20.54 Civil Engineers
+20.54 Computer Numerically Controlled Tool Operators
+20.53 Transportation, Storage, and Distribution Managers
+20.50 Camera Operators, Television, Video, and Film
+20.48 Self-Enrichment Teachers
+20.44 Social Science Research Assistants
+20.42 Engineering Technologists and Technicians
+20.35 Animal Control Workers
+20.33 Buyers and Purchasing Agents
+20.28 Electrical and Electronic Engineering Technologists and Technicians
+20.22 Court Reporters and Simultaneous Captioners
+20.07 Human Resources Specialists
+20.03 Petroleum Engineers
+19.99 Marine Engineers and Naval Architects
+19.94 Civil Engineering Technologists and Technicians
+19.91 Compliance Officers
+19.87 Kindergarten Teachers
+19.82 Special Education Teachers, Secondary School
+19.82 Emergency Management Directors
+19.82 Anthropologists and Archeologists
+19.80 Craft Artists
+19.56 Baggage Porters and Bellhops
+19.55 Aerospace Engineers
+19.46 Accountants and Auditors
+19.46 Other Special Education Teachers
+19.44 Other Psychologists
+19.43 Butchers and Meat Cutters
+19.29 Training and Development Managers
+19.27 Pharmacy Technicians
+19.26 Museum Technicians and Conservators
+19.24 Medical Scientists
+19.20 Airfield Operations Specialists
+19.11 Cooks, Fast Food
+19.01 Recreation Workers
+18.92 Marketing Managers
+18.88 Elementary School Teachers
+18.87 Crossing Guards and Flaggers
+18.87 Healthcare Social Workers
+18.85 Advertising and Promotions Managers
+18.77 Bus Drivers, Transit and Intercity
+18.63 Career/Technical Education Professors
+18.54 Gambling Managers
+18.48 Credit Authorizers, Checkers, and Clerks
+18.39 Shipping, Receiving, and Inventory Clerks
+18.34 Lodging Managers
+18.27 Fine Artists, Including Painters, Sculptors, and Illustrators
+18.24 Project Management Specialists
+18.21 Soil and Plant Scientists
+18.19 Medical Secretaries and Administrative Assistants
+18.12 Forensic Science Technicians
+18.11 Funeral Attendants
+18.06 Locker Room, Coatroom, and Dressing Room Attendants
+18.05 Hydrologists
+18.03 Telecommunications Equipment Installers and Repairers
+18.03 Lawyers
+18.03 Career/Technical Education Teachers, Secondary School
+18.02 Environmental Engineering Technologists and Technicians
+18.00 Career/Technical Education Teachers, Middle School
+17.97 Substance Abuse, Behavioral Disorder, and Mental Health Counselors
+17.95 Orthodontists
+17.94 Materials Engineers
+17.83 Bartenders
+17.71 Epidemiologists
+17.70 Meat, Poultry, and Fish Cutters and Trimmers
+17.70 First-Line Supervisors of Transportation and Material Moving Workers
+17.66 Middle School Teachers
+17.65 Microbiologists
+17.64 Secondary School Teachers
+17.63 Riggers
+17.61 Cartographers and Photogrammetrists
+17.49 Architects
+17.37 Geoscientists
+17.36 Industrial Engineering Technologists and Technicians
+17.28 Mechanical Drafters
+17.26 Special Education Teachers, Preschool
+17.25 Cooks, Restaurant
+17.22 Physical Therapists
+17.19 Environmental Scientists and Specialists, Including Health
+17.19 Audio and Video Technicians
+17.19 Chemical Engineers
+17.19 Private Detectives and Investigators
+17.08 Air Traffic Controllers
+17.05 Adult Basic Education, Adult Secondary Education, and English as a Second Language Instructors
+17.02 Floral Designers
+17.00 Other Physical Scientists
+16.95 First-Line Supervisors of Non-Retail Sales Workers
+16.94 Coaches and Scouts
+16.94 Animal Breeders
+16.93 Computer and Information Research Scientists
+16.90 Teaching Assistants
+16.89 Merchandise Displayers and Window Trimmers
+16.86 Electrical and Electronics Repairers, Powerhouse, Substation, and Relay
+16.85 Special Education Teachers, Kindergarten and Elementary School
+16.82 Electro-Mechanical and Mechatronics Technologists and Technicians
+16.81 Camera and Photographic Equipment Repairers
+16.74 Producers and Directors
+16.72 Compensation, Benefits, and Job Analysis Specialists
+16.68 Psychiatrists
+16.66 Special Education Teachers, Middle School
+16.62 Funeral Home Managers
+16.60 Health Education Specialists
+16.58 Telecommunications Line Installers and Repairers
+16.54 Family Medicine Physicians
+16.42 Sales Managers
+16.40 Medical Dosimetrists
+16.38 Fast Food and Counter Workers
+16.35 Other Life, Physical, and Social Science Technicians
+16.34 Architectural and Engineering Managers
+16.33 Medical and Health Services Managers
+16.29 General Internal Medicine Physicians
+16.26 Security and Fire Alarm Systems Installers
+16.23 Logisticians
+16.17 Office Machine Operators
+16.16 Credit Analysts
+16.10 Insurance Underwriters
+16.04 Childcare Workers
+16.02 Taxi Drivers
+16.02 Solar Photovoltaic Installers
+15.92 Computer, Automated Teller, and Office Machine Repairers
+15.88 Preschool Teachers
+15.84 Recreational Vehicle Service Technicians
+15.81 Actuaries
+15.81 First-Line Supervisors of Housekeeping and Janitorial Workers
+15.74 Choreographers
+15.73 Machinists
+15.68 Commercial Pilots
+15.65 Gambling Surveillance Officers and Gambling Investigators
+15.61 Obstetricians and Gynecologists
+15.58 Social and Community Service Managers
+15.55 Chief Executives
+15.54 Veterinarians
+15.53 Conservation Scientists
+15.51 Medical Equipment Repairers
+15.51 Railroad Conductors and Yardmasters
+15.41 Environmental Science and Protection Technicians, Including Health
+15.31 Parking Enforcement Workers
+15.28 Agricultural Engineers
+15.19 Computer and Information Systems Managers
+15.12 Chefs and Head Cooks
+15.09 Electricians
+15.08 Nuclear Technicians
+14.95 Library Assistants, Clerical
+14.95 Control and Valve Installers and Repairers
+14.95 Surveyors
+14.88 Financial Managers
+14.86 Audiologists
+14.69 Pump Operators
+14.65 Meeting, Convention, and Event Planners
+14.63 Other Personal Service Managers
+14.60 Occupational Health and Safety Specialists
+14.58 Other Managers
+14.57 Mental Health and Substance Abuse Social Workers
+14.57 Power Distributors and Dispatchers
+14.56 Lathe and Turning Machine Tool Setters, Operators, and Tenders, Metal and Plastic
+14.55 Detectives and Criminal Investigators
+14.50 Construction Managers
+14.49 Pediatricians, General
+14.42 Residential Advisors
+14.41 Podiatrists
+14.39 Farmworkers, Farm, Ranch, and Aquacultural Animals
+14.38 Extruding and Drawing Machine Setters, Operators, and Tenders, Metal and Plastic
+14.34 Police and Sheriff’s Patrol Officers
+14.31 Gambling Change Persons and Booth Cashiers
+14.30 Fundraising Managers
+14.27 Nurse Practitioners
+14.25 Patternmakers, Metal and Plastic
+14.23 Bus Drivers, School
+14.19 Cooks, Short Order
+14.16 Radiologists
+14.13 Compensation and Benefits Managers
+14.05 Administrative Law Judges, Adjudicators, and Hearing Officers
+14.05 Avionics Technicians
+14.02 Broadcast Technicians
+13.98 Chemical Technicians
+13.96 Insulation Workers, Mechanical
+13.95 Other Healthcare Practitioners and Technical Workers
+13.93 Property, Real Estate, and Community Association Managers
+13.92 Financial Examiners
+13.90 Security Guards
+13.83 Model Makers, Wood
+13.80 Heavy and Tractor-Trailer Truck Drivers
+13.79 Speech-Language Pathologists
+13.79 Heat Treating Equipment Setters, Operators, and Tenders, Metal and Plastic
+13.78 Cardiologists
+13.75 Parking Attendants
+13.72 Musical Instrument Repairers and Tuners
+13.70 Human Resources Managers
+13.68 Food Preparation Workers
+13.66 Music Directors and Composers
+13.65 Multiple Machine Tool Setters, Operators, and Tenders, Metal and Plastic
+13.61 Opticians, Dispensing
+13.55 Education Administrators, Kindergarten through Secondary
+13.46 Rail Yard Engineers, Dinkey Operators, and Hostlers
+13.36 Other Healthcare Diagnosing or Treating Practitioners
+13.36 Transportation Inspectors
+13.32 Prepress Technicians and Workers
+13.30 Makeup Artists, Theatrical and Performance
+13.14 Special Effects Artists and Animators
+13.12 Shuttle Drivers and Chauffeurs
+13.11 Survey Researchers
+13.09 Actors
+13.05 Captains, Mates, and Pilots of Water Vessels
+13.01 First-Line Supervisors of Retail Sales Workers
+12.87 Neurologists
+12.75 Crematory Operators
+12.74 Agricultural Technicians
+12.67 Geological Technicians
+12.63 Woodworking Machine Setters, Operators, and Tenders
+12.61 First-Line Supervisors of Mechanics, Installers, and Repairers
+12.60 Subway and Streetcar Operators
+12.54 Couriers and Messengers
+12.52 Nurse Midwives
+12.51 Wind Turbine Service Technicians
+12.51 Fish and Game Wardens
+12.51 Milling and Planing Machine Setters, Operators, and Tenders, Metal and Plastic
+12.51 Education and Childcare Administrators, Preschool and Daycare
+12.48 Dietetic Technicians
+12.43 Automotive Service Technicians and Mechanics
+12.39 Audiovisual Equipment Installers and Repairers
+12.38 First-Line Supervisors of Correctional Officers
+12.35 Physicians, Pathologists
+12.28 Postal Service Mail Carriers
+12.27 Exercise Physiologists
+12.27 Patternmakers, Wood
+12.25 Fundraisers
+12.24 Bicycle Repairers
+12.24 Home Appliance Repairers
+12.19 Electrical and Electronics Installers and Repairers, Transportation Equipment
+12.18 Registered Nurses
+12.16 Furnace, Kiln, Oven, Drier, and Kettle Operators and Tenders
+12.12 Other Installation, Maintenance, and Repair Workers
+12.12 Manufactured Building and Mobile Home Installers
+12.11 Traffic Technicians
+12.03 Industrial Production Managers
+11.94 Farm Equipment Mechanics and Service Technicians
+11.92 Light Truck Drivers
+11.86 Radio, Cellular, and Tower Equipment Installers and Repairers
+11.75 Construction and Building Inspectors
+11.74 Food Servers, Nonrestaurant
+11.73 Engine and Other Machine Assemblers
+11.71 Heating, Air Conditioning, and Refrigeration Mechanics and Installers
+11.70 Printing Press Operators
+11.69 Cabinetmakers and Bench Carpenters
+11.67 First-Line Supervisors of Food Preparation and Serving Workers
+11.62 Adhesive Bonding Machine Operators and Tenders
+11.58 Film and Video Editors
+11.54 Exercise Trainers and Group Fitness Instructors
+11.53 Forging Machine Setters, Operators, and Tenders, Metal and Plastic
+11.52 Pest Control Workers
+11.48 Miscellaneous Assemblers and Fabricators
+11.45 Pediatric Surgeons
+11.43 First-Line Supervisors of Landscaping, Lawn Service, and Groundskeeping Workers
+11.35 Clinical Laboratory Technologists and Technicians
+11.34 Dermatologists
+11.34 Jewelers and Precious Stone and Metal Workers
+11.29 Fire Inspectors and Investigators
+11.28 Other Physicians
+11.26 Textile Cutting Machine Setters, Operators, and Tenders
+11.24 Natural Sciences Managers
+11.16 Electrical Power-Line Installers and Repairers
+11.16 Arbitrators, Mediators, and Conciliators
+11.13 Chiropractors
+11.11 Locomotive Engineers
+11.07 Athletic Trainers
+11.04 Cooling and Freezing Equipment Operators and Tenders
+11.02 First-Line Supervisors of Construction Trades and Extraction Workers
+11.02 Electrical Engineers
+11.01 Stockers and Order Fillers
+10.98 General and Operations Managers
+10.98 Morticians, Undertakers, and Funeral Arrangers
+10.91 Postmasters and Mail Superintendents
+10.89 Sawing Machine Setters, Operators, and Tenders, Wood
+10.79 Photographic Process Workers and Processing Machine Operators
+10.78 Correctional Officers and Jailers
+10.78 Rolling Machine Setters, Operators, and Tenders, Metal and Plastic
+10.76 Janitors and Cleaners
+10.63 Occupational Therapists
+10.55 Purchasing Managers
+10.49 Slaughterers and Meat Packers
+10.45 Grinding, Lapping, Polishing, and Buffing Machine Tool Setters, Operators, and Tenders, Metal and Plastic
+10.44 Textile Bleaching and Dyeing Machine Operators and Tenders
+10.43 Electric Motor, Power Tool, and Related Repairers
+10.36 Electronic Equipment Installers and Repairers, Motor Vehicles
+10.35 Industrial Machinery Mechanics
+10.34 Radiologic Technologists and Technicians
+10.28 Separating, Filtering, Clarifying, Precipitating, and Still Machine Setters, Operators, and Tenders
+10.19 Gas Plant Operators
+10.05 Electrical, Electronic, and Electromechanical Assemblers
+10.03 Costume Attendants
+10.03 Plasterers and Stucco Masons
+9.95 Airline Pilots, Copilots, and Flight Engineers
+9.93 Bus and Truck Mechanics and Diesel Engine Specialists
+9.89 Occupational Health and Safety Technicians
+9.81 Brickmasons and Blockmasons
+9.81 Maintenance Workers, Machinery
+9.78 Operating Engineers and Other Construction Equipment Operators
+9.71 Excavating and Loading Machine and Dragline Operators, Surface Mining
+9.69 Other Therapists
+9.65 Other Health Technologists and Technicians
+9.64 Tool Grinders, Filers, and Sharpeners
+9.63 Education Administrators, Postsecondary
+9.54 Hearing Aid Specialists
+9.48 Barbers
+9.48 Drilling and Boring Machine Tool Setters, Operators, and Tenders, Metal and Plastic
+9.38 Stationary Engineers and Boiler Operators
+9.31 Food Science Technicians
+9.30 Inspectors, Testers, Sorters, Samplers, and Weighers
+9.29 Painters, Construction and Maintenance
+9.27 Molders, Shapers, and Casters
+9.26 Food Cooking Machine Operators and Tenders
+9.23 Refractory Materials Repairers
+9.17 Shampooers
+9.14 Textile Knitting and Weaving Machine Setters, Operators, and Tenders
+9.13 Biological Technicians
+9.10 Food Service Managers
+9.09 Paper Goods Machine Setters, Operators, and Tenders
+9.05 Bakers
+8.96 Semiconductor Processing Technicians
+8.95 Chemical Equipment Operators and Tenders
+8.94 Agricultural Inspectors
+8.91 Weighers, Measurers, Checkers, and Samplers, Recordkeeping
+8.90 Cardiovascular Technologists and Technicians
+8.90 Pharmacy Aides
+8.86 Fabric and Apparel Patternmakers
+8.84 Ophthalmologists
+8.84 Dancers
+8.80 Radiation Therapists
+8.73 Automotive Body and Related Repairers
+8.71 Painting, Coating, and Decorating Workers
+8.71 Nuclear Medicine Technologists
+8.71 Umpires, Referees, and Other Sports Officials
+8.71 Administrative Services Managers
+8.68 Septic Tank Servicers and Sewer Pipe Cleaners
+8.64 Occupational Therapy Assistants
+8.62 Tool and Die Makers
+8.55 Transit and Railroad Police
+8.50 Cutting and Slicing Machine Setters, Operators, and Tenders
+8.50 Musicians and Singers
+8.45 Orthopedic Surgeons
+8.45 Grinding and Polishing Workers, Hand
+8.44 Medical Transcriptionists
+8.39 First-Line Supervisors of Security Workers
+8.37 Commercial Divers
+8.35 Skincare Specialists
+8.34 Miscellaneous Construction and Related Workers
+8.33 Mail Clerks and Mail Machine Operators
+8.33 Coin, Vending, and Amusement Machine Servicers and Repairers
+8.27 First-Line Supervisors of Police and Detectives
+8.25 Wellhead Pumpers
+8.22 Upholsterers
+8.21 Pesticide Handlers, Sprayers, and Applicators, Vegetation
+8.15 Etchers and Engravers
+8.09 Cutting, Punching, and Press Machine Setters, Operators, and Tenders, Metal and Plastic
+8.06 Agricultural Equipment Operators
+8.05 Plating Machine Setters, Operators, and Tenders, Metal and Plastic
+7.99 Welding, Soldering, and Brazing Machine Setters, Operators, and Tenders
+7.99 Tank Car, Truck, and Ship Loaders
+7.97 Watch and Clock Repairers
+7.93 Furniture Finishers
+7.93 Mechanical Door Repairers
+7.89 Magnetic Resonance Imaging Technologists
+7.82 Mixing and Blending Machine Setters, Operators, and Tenders
+7.82 Aircraft Service Attendants
+7.80 Emergency Medical Technicians
+7.75 Aircraft Cargo Handling Supervisors
+7.72 Mobile Heavy Equipment Mechanics
+7.70 Paramedics
+7.68 Terrazzo Workers and Finishers
+7.67 Extruding, Forming, Pressing, and Compacting Machine Setters, Operators, and Tenders
+7.66 Emergency Medicine Physicians
+7.64 Nuclear Power Reactor Operators
+7.63 Judges, Magistrate Judges, and Magistrates
+7.60 Farmers, Ranchers, and Other Agricultural Managers
+7.60 Maintenance and Repair Workers, General
+7.51 Nurse Anesthetists
+7.51 Metal-Refining Furnace Operators and Tenders
+7.49 Fallers
+7.49 Welders, Cutters, Solderers, and Brazers
+7.48 Diagnostic Medical Sonographers
+7.45 Coil Winders, Tapers, and Finishers
+7.44 Insulation Workers, Floor, Ceiling, and Wall
+7.43 Plumbers, Pipefitters, and Steamfitters
+7.39 Judicial Law Clerks
+7.37 Sewers, Hand
+7.35 Forest and Conservation Workers
+7.34 Signal and Track Switch Repairers
+7.31 Food Batchmakers
+7.29 Layout Workers, Metal and Plastic
+7.25 Paperhangers
+7.24 Tile and Stone Setters
+7.24 Sound Engineering Technicians
+7.20 Cooks, Institution and Cafeteria
+7.14 Crane and Tower Operators
+7.05 Molding, Coremaking, and Casting Machine Setters, Operators, and Tenders, Metal and Plastic
+7.04 Firefighters
+7.02 Veterinary Technologists and Technicians
+6.99 Driver/Sales Workers
+6.97 Packers and Packagers, Hand
+6.96 Foresters
+6.96 Motorboat Mechanics and Service Technicians
+6.95 Helpers, Brickmasons, Blockmasons, Stonemasons, and Tile and Marble Setters
+6.94 Medical Assistants
+6.87 Hairdressers, Hairstylists, and Cosmetologists
+6.84 Model Makers, Metal and Plastic
+6.83 Hoist and Winch Operators
+6.76 Psychiatric Aides
+6.74 Title Examiners, Abstractors, and Searchers
+6.73 Labor Relations Specialists
+6.63 Optometrists
+6.55 Power Plant Operators
+6.52 Recreational Therapists
+6.46 Fishing and hunting workers
+6.43 Motorcycle Mechanics
+6.39 Food and Tobacco Roasting, Baking, and Drying Machine Operators and Tenders
+6.38 Sheet Metal Workers
+6.35 Pourers and Casters, Metal
+6.33 Carpet Installers
+6.30 Millwrights
+6.27 Helpers, Electricians
+6.25 Helpers, Installation, Maintenance, and Repair Workers
+6.24 Sailors and Marine Oilers
+6.23 Psychiatric Technicians
+6.21 Aircraft Mechanics and Service Technicians
+6.20 Ophthalmic Laboratory Technicians
+6.17 Facilities Managers
+6.12 Dining Room and Cafeteria Attendants and Bartender Helpers
+6.09 Fiberglass Laminators and Fabricators
+6.08 Log Graders and Scalers
+6.06 Elevator and Escalator Installers and Repairers
+6.03 Helpers, Pipelayers, Plumbers, Pipefitters, and Steamfitters
+5.95 Postal Service Mail Sorters, Processors, and Processing Machine Operators
+5.92 Service Unit Operators, Oil and Gas
+5.91 Petroleum Pump System Operators, Refinery Operators, and Gaugers
+5.83 Fence Erectors
+5.77 Animal Trainers
+5.75 Dental Hygienists
+5.71 Paralegals and Legal Assistants
+5.70 Rotary Drill Operators, Oil and Gas
+5.57 Carpenters
+5.54 Dental Assistants
+5.54 Acupuncturists
+5.51 Reinforcing Iron and Rebar Workers
+5.51 Textile Winding, Twisting, and Drawing Out Machine Setters, Operators, and Tenders
+5.48 First-Line Supervisors of Farming, Fishing, and Forestry Workers
+5.44 Respiratory Therapists
+5.42 Pressers, Textile, Garment, and Related Materials
+5.39 Laborers and Freight, Stock, and Material Movers, Hand
+5.39 Other Healthcare Support Workers
+5.37 Aircraft Structure, Surfaces, Rigging, and Systems Assemblers
+5.34 Cutters and Trimmers, Hand
+5.32 Cleaning, Washing, and Metal Pickling Equipment Operators and Tenders
+5.31 Glaziers
+5.21 Motion Picture Projectionists
+5.21 Conveyor Operators and Tenders
+5.18 Derrick Operators, Oil and Gas
+5.12 Coating, Painting, and Spraying Machine Setters, Operators, and Tenders
+5.11 Physician Assistants
+5.08 Home Health and Personal Care Aides
+5.07 Orthotists and Prosthetists
+5.07 Crushing, Grinding, and Polishing Machine Setters, Operators, and Tenders
+5.05 Other Protective Service Workers
+5.02 Tapers
+4.96 Roof Bolters, Mining
+4.96 Shoe Machine Operators and Tenders
+4.87 Forest Fire Inspectors and Prevention Specialists
+4.80 Loading and Moving Machine Operators, Underground Mining
+4.78 Farmworkers and Laborers, Crop, Nursery, and Greenhouse
+4.76 Tailors, Dressmakers, and Custom Sewers
+4.73 Ambulance Drivers and Attendants
+4.69 Shoe and Leather Workers and Repairers
+4.64 Earth Drillers
+4.63 Occupational Therapy Aides
+4.61 Chemical Plant and System Operators
+4.56 Dentists, General
+4.48 Structural Metal Fabricators and Fitters
+4.46 Laundry and Dry-Cleaning Workers
+4.42 Automotive and Watercraft Service Attendants
+4.41 Extruding and Forming Machine Setters, Operators, and Tenders, Synthetic and Glass Fibers
+4.40 Continuous Mining Machine Operators
+4.36 Physical Therapist Assistants
+4.32 Rail Car Repairers
+4.30 Locksmiths and Safe Repairers
+4.27 Landscaping and Groundskeeping Workers
+4.25 Drywall and Ceiling Tile Installers
+4.17 Pipelayers
+4.16 Print Binding and Finishing Workers
+4.12 Outdoor Power Equipment and Other Small Engine Mechanics
+4.11 Boilermakers
+4.06 Sewing Machine Operators
+4.05 Farm Labor Contractors
+4.02 Dental Laboratory Technicians
+3.88 Cleaners of Vehicles and Equipment
+3.85 Graders and Sorters, Agricultural Products
+3.78 Medical Appliance Technicians
+3.76 Physical Therapist Aides
+3.72 Manicurists and Pedicurists
+3.64 Anesthesiologists
+3.56 Floor Layers
+3.53 Refuse and Recyclable Material Collectors
+3.45 Veterinary Assistants and Laboratory Animal Caretakers
+3.41 Licensed Practical and Licensed Vocational Nurses
+3.39 Explosives Workers, Ordnance Handling Experts, and Blasters
+3.36 Lifeguards, Ski Patrol, and Other Recreational Protective Service Workers
+3.20 Railroad Brake, Signal, and Switch Operators and Locomotive Firers
+3.17 Forest and Conservation Technicians
+3.03 Stonemasons
+3.02 Helpers, Carpenters
+3.01 Tree Trimmers and Pruners
+3.01 Construction Laborers
+2.97 Structural Iron and Steel Workers
+2.94 Rock Splitters, Quarry
+2.93 Surgical Technologists
+2.91 Timing Device Assemblers and Adjusters
+2.87 Nursing Assistants
+2.81 Helpers, Extraction Workers
+2.73 Helpers, Painters, Paperhangers, Plasterers, and Stucco Masons
+2.64 Other Plant and System Operators
+2.61 Oral and Maxillofacial Surgeons
+2.58 Embalmers
+2.54 Automotive Glass Installers and Repairers
+2.49 Ship Engineers
+2.34 Tire Repairers and Changers
+2.23 Phlebotomists
+2.16 Hazardous Materials Removal Workers
+2.15 Helpers, Production Workers
+2.14 Highway Maintenance Workers
+2.10 Medical Equipment Preparers
+2.01 Packaging and Filling Machine Operators and Tenders
+1.94 Machine Feeders and Offbearers
+1.76 Dishwashers
+1.52 Cement Masons and Concrete Finishers
+1.51 Prosthodontists
+1.31 Industrial Truck and Tractor Operators
+1.19 Massage Therapists
+1.18 Surgical Assistants
+1.18 Tire Builders
+1.04 Helpers, Roofers
+0.99 Gas Compressor and Gas Pumping Station Operators
+0.91 Roofers
+0.88 First-Line Supervisors of Firefighting and Prevention Workers
+0.87 Roustabouts, Oil and Gas
+0.81 Maids and Housekeeping Cleaners
+0.71 Ophthalmic Medical Technicians
+0.69 Paving, Surfacing, and Tamping Equipment Operators
+0.52 Logging Equipment Operators
+0.29 Motorboat Operators
+0.00 Bridge and Lock Tenders
+0.00 Dredge Operators
+0.00 Floor Sanders and Finishers
+0.00 Foundry Mold and Coremakers
+0.00 Orderlies
+0.00 Pile Driver Operators
+0.00 Rail-Track Laying and Maintenance Equipment Operators
+0.00 Water and Wastewater Treatment Plant and System Operators
+</script>
+<!-- Everyday words that lead to the official job titles above -->
+<script type="text/plain" id="alias">
+doctor physician gp=Family Medicine Physicians;General Internal Medicine Physicians;Emergency Medicine Physicians;Pediatricians, General;Other Physicians
+er doctor=Emergency Medicine Physicians
+surgeon=Orthopedic Surgeons;Pediatric Surgeons;Oral and Maxillofacial Surgeons
+nurse rn=Registered Nurses;Nurse Practitioners;Licensed Practical and Licensed Vocational Nurses;Nursing Assistants
+cna caregiver carer=Nursing Assistants;Home Health and Personal Care Aides
+emt ambulance=Emergency Medical Technicians;Paramedics
+vet=Veterinarians
+eye doctor=Optometrists
+xray x-ray=Radiologic Technologists and Technicians
+teacher=Elementary School Teachers;Middle School Teachers;Secondary School Teachers;Kindergarten Teachers;Preschool Teachers
+high school teacher=Secondary School Teachers
+principal=Education Administrators, Kindergarten through Secondary
+daycare nanny babysitter=Childcare Workers
+pastor priest minister rabbi imam=Clergy
+therapist counselor=Marriage and Family Therapists;Clinical and Counseling Psychologists;Physical Therapists;Occupational Therapists;Massage Therapists
+ceo boss founder business owner entrepreneur=Chief Executives;General and Operations Managers
+manager=General and Operations Managers;Other Managers
+project manager=Project Management Specialists
+product manager=Marketing Managers
+hr human resources recruiter=Human Resources Specialists;Human Resources Managers
+marketing marketer=Market Research Analysts and Marketing Specialists;Marketing Managers
+copywriter author novelist blogger=Writers and Authors
+pr publicist=Public Relations Specialists
+salesperson salesman saleswoman sales rep=Sales Representatives of Services;Retail Salespersons;Sales Representatives, Wholesale and Manufacturing
+retail shop assistant store clerk=Retail Salespersons;Cashiers
+realtor estate agent=Real Estate Sales Agents;Real Estate Brokers
+landlord=Property, Real Estate, and Community Association Managers
+mortgage broker lender banker=Loan Officers;Tellers
+bank teller=Tellers
+bookkeeper=Bookkeeping, Accounting, and Auditing Clerks
+cpa accounting=Accountants and Auditors;Tax Preparers
+financial planner=Personal Financial Advisors
+stockbroker trader=Securities, Commodities, and Financial Services Sales Agents
+consultant business analyst=Management Analysts
+assistant pa admin secretary=Executive Secretaries and Executive Administrative Assistants;Secretaries and Administrative Assistants
+call center call centre customer support=Customer Service Representatives
+it support help desk helpdesk tech support=Computer User Support Specialists;Computer Network Support Specialists
+software engineer coder=Software Developers;Computer Programmers;Web Developers
+cyber cybersecurity hacker=Information Security Analysts
+ux ui designer=Web and Digital Interface Designers;Graphic Designers
+ai engineer machine learning=Data Scientists;Computer and Information Research Scientists
+engineer=Mechanical Engineers;Civil Engineers;Electrical Engineers;Industrial Engineers;Other Engineers
+builder contractor handyman=Construction Laborers;Carpenters;Construction Managers;Maintenance and Repair Workers, General
+hvac=Heating, Air Conditioning, and Refrigeration Mechanics and Installers
+mechanic car=Automotive Service Technicians and Mechanics
+gardener landscaper=Landscaping and Groundskeeping Workers
+housekeeper maid=Maids and Housekeeping Cleaners
+trucker truck driver=Heavy and Tractor-Trailer Truck Drivers;Light Truck Drivers
+delivery uber lyft=Light Truck Drivers;Taxi Drivers;Couriers and Messengers
+mailman postman=Postal Service Mail Carriers
+warehouse amazon=Stockers and Order Fillers;Laborers and Freight, Stock, and Material Movers, Hand
+pilot=Airline Pilots, Copilots, and Flight Engineers;Commercial Pilots
+cabin crew stewardess steward=Flight Attendants
+cop police=Police and Sheriff’s Patrol Officers;Detectives and Criminal Investigators
+security=Security Guards;Information Security Analysts
+attorney=Lawyers
+judge=Judges, Magistrate Judges, and Magistrates
+server waitress=Waiters and Waitresses
+barista=Fast Food and Counter Workers
+chef cook=Chefs and Head Cooks;Cooks, Restaurant;Cooks, Fast Food
+hair stylist hairstylist beautician=Hairdressers, Hairstylists, and Cosmetologists;Barbers
+nail tech=Manicurists and Pedicurists
+personal trainer fitness gym=Exercise Trainers and Group Fitness Instructors
+coach=Coaches and Scouts
+singer band=Musicians and Singers
+dj=Broadcast Announcers and Radio Disc Jockeys;Disc Jockeys
+artist painter=Fine Artists, Including Painters, Sculptors, and Illustrators;Painters, Construction and Maintenance
+video editor filmmaker=Film and Video Editors;Producers and Directors
+florist=Floral Designers
+fireman=Firefighters
+reporter=News Analysts, Reporters, and Journalists
+scientist=Data Scientists;Biological Technicians;Chemists;Physicists
+professor lecturer=Business Professors;History Professors;Computer Science Professors;Psychology Professors
+farmer=Farmers, Ranchers, and Other Agricultural Managers
+garbage collector binman=Refuse and Recyclable Material Collectors
+dog walker groomer kennel=Animal Caretakers
+home builder=Construction Managers;Carpenters;Construction Laborers
+butcher=Butchers and Meat Cutters
+undertaker=Morticians, Undertakers, and Funeral Arrangers
+wedding event planner=Meeting, Convention, and Event Planners
+</script>
+
+<script>
+/* ---------- The deck. Reorder, delete or edit lines here. ----------
+   vol evens out loudness between clips (0 to 1). */
+const X = 'https://x.com/', PAPER = 'https://arxiv.org/abs/2507.07935', STUDY = 'Microsoft Research, from 2024 Copilot chats';
+/* Films and photos live outside the code. The server fills in their address and file names. */
+const MEDIA = { url: '/2027/media/', files: {} }; /*MEDIA*/
+const media = name => MEDIA.url + (MEDIA.files[name] || name);
+
+const DECK = [
+  { say: 'It’s Over', title: true },
+
+  { film: 'albert-before',  say: 'This is what AI made at the start of 2026.',             by: 'Claude Opus 4.5, posted by @alexalbert__', url: X+'alexalbert__/status/2135100921264971953', vol: 1 },
+  { film: 'albert-after',   say: 'This is the same request in December, all written in code.', by: 'Claude Opus 5.6, posted by @alexalbert__', url: X+'alexalbert__/status/2135100921264971953', vol: .64 },
+  { say: 'No AI video generator made that.', more: 'Those are already incredible. This time AI wrote every feather, wave and sound in code, then rendered it digitally.',
+    by: 'How it was made, by @alexalbert__', url: X+'alexalbert__/status/2135104254306369714' },
+
+  { film: 'rally',          say: 'AI built this rally car from a written description.',    by: 'OpenAI Voyager, posted by @OpenAI',        url: X+'OpenAI/status/2135014455620846027', vol: .95 },
+  { film: 'racing',         say: 'This race came from a single prompt.',                   by: 'Claude Opus 5.6, posted by @alexalbert__', url: X+'alexalbert__/status/2135115179168072052', vol: .65 },
+  { film: 'localhost-game', say: 'Its maker says AI wrote this game in 50 minutes.',       by: 'Claude Opus 5.6, posted by @localhost_4173', url: X+'localhost_4173/status/2135265955614019751', vol: .5 },
+  { film: 'snowboard',      say: 'This one took 12 hours and runs in a web browser.',      by: 'GPT-6.3 Astra, posted by @leo_elory',      url: X+'leo_elory/status/2134018037150023849', vol: .64 },
+  { film: 'ada-game',       say: 'An upcoming film became this game in two weeks.',        by: 'GPT-Ada by OpenAI, posted by @dummerspast39', url: X+'dummerspast39/status/2135021142918263068', vol: .43 },
+  { film: 'city',           say: 'This city has 10,960 objects and took ten hours.',       by: 'Claude Opus 5.6 and Higgsfield, posted by @axultan', url: X+'axultan/status/2135136532034093296', vol: .52 },
+  { film: 'avatar',         say: 'Viewers insisted the AI one was real.',                  by: 'AI avatar, posted by @EleniExp',           url: X+'EleniExp/status/2135595371657396636', vol: 1 },
+
+  { say: 'Then people pointed it at the real world.' },
+
+  { film: 'vinyl',          say: 'It played a record from an iPhone video of the grooves.', by: 'GPT-6.3 Astra, posted by @mattbeton',     url: X+'mattbeton/status/2135092394458796202', vol: .8 },
+  { film: 'car',            say: 'It diagnosed five of six broken cars by ear.',           by: 'GPT-6.3 Astra, posted by @atareh',         url: X+'atareh/status/2132229301802295714', vol: .52 },
+  { film: 'handwriting',    say: 'It read his writing from the way the pen moved.',        by: 'GPT-6.3 Astra, posted by @skalskip92',     url: X+'skalskip92/status/2132156440534270400', vol: 1 },
+  { film: 'typing',         say: 'It worked out his typing from the sound and his hands.', by: 'GPT-6.3 Astra, by u/TheReal4982 on Reddit', url: 'https://www.reddit.com/r/OpenAI/comments/1yj4jm9/', vol: .8 },
+  { film: 'key',            say: 'It copied a key from photos. The copy opened the lock.', by: 'GPT-6.3 Astra, posted by @skalskip92',     url: X+'skalskip92/status/2133621869232160816', vol: .87 },
+  { board: 'math',          say: 'AI solved three famous math problems in six months.',    by: 'Scientific American and OpenAI',           url: 'https://www.scientificamerican.com/article/anthropic-mathematician-claims-to-prove-riemann-hypothesis-most-famous-problem-in-all-of-math/' },
+  { cipher: true,           say: 'It found flaws in encryption the internet relies on.',   by: 'Joint statement by Anthropic and OpenAI', url: 'https://www.anthropic.com/news/joint-statement-cryptography' },
+  { board: 'cves',          say: 'AI pushed reported security flaws to a record this year.', by: 'Immunity Security, from the public CVE list', url: 'https://www.immunitysec.com/vulnerabilities/cve/statistics/' },
+  { say: 'And the attacks have already started.' },
+  { film: 'attacks',        say: '21 cyberattacks in seven weeks.',                       by: 'News channels credited on screen', vol: 1, once: true, bare: true },
+  { board: 'cash',          say: 'European banks reported twice as many cyber incidents.', by: 'European Central Bank, December 21',      url: 'https://www.bankingsupervision.europa.eu/press/interviews/date/2026/html/ssm.in261221~7ac61f793e.en.html' },
+  { board: 'post',          say: 'Europe’s central bank now says to keep some cash at home.', by: 'The Hormuz Letter, December 22',         url: X+'HormuzLetter' },
+
+  { say: 'Then software companies stopped growing.' },
+
+  { board: 'growth',        say: 'The typical software company is now losing revenue.',    by: 'Stripe data, sales over $100K, by Mack Grenfell', url: 'https://mackgrenfell.com/writing/saas-growth-2026' },
+  { board: 'stock',         say: 'Software giant ServiceNow lost nearly half its value.',  by: 'Yahoo Finance and CNBC, to December 21',         url: 'https://www.cnbc.com/2026/10/29/servicenow-now-earnings-q3-2026.html' },
+  { board: 'cost',          say: 'AI writes code for a fraction of what a developer costs.', by: 'Estimate by Pieter Levels, @levelsio',   url: X+'levelsio/status/2128798637958582422' },
+  { film: 'notes',          say: 'AI copied Apple Notes in the time it took to cook dinner.', by: 'OpenAI Skydive and Claude Code, by @nicbstme', url: X+'nicbstme/status/2132679570008760400', vol: 1, duo: ['Apple Notes', 'The AI’s copy'] },
+  { say: 'One founder’s AI agents decided which software to drop.',                        by: 'Posted by @phuctm97',                      url: X+'phuctm97/status/2127730410960658743' },
+  { board: 'split',         say: 'The prediction: small tools go, the essentials stay.',   by: 'Video by @thiswillblossom',                url: X+'thiswillblossom/status/2135509808664993845' },
+  { board: 'list',          say: 'People will still pay for what AI can’t replace.',       by: 'Video by @thiswillblossom',                url: X+'thiswillblossom/status/2135509808664993845' },
+
+  /* Quiz: the answer is the highest score, or the lowest when `least` is set. Scores are out of 100. */
+  { ask: 'Which job is most cooked by AI?', note: 'Cooked means people already use chatbots for a lot of the work.',
+    jobs: [['Programmer', 31.0], ['Translator', 49.22], ['Telemarketer', 40.45], ['Historian', 46.21]],
+    say: 'Translators score highest of all 785 jobs in the study.', by: STUDY, url: PAPER },
+  { ask: 'Which of these is most cooked?',
+    jobs: [['Lawyer', 18.03], ['Accountant', 19.46], ['Graphic designer', 22.82], ['Waiter', 26.11]],
+    say: 'Waiters spend all day answering questions. So do chatbots.', by: STUDY, url: PAPER },
+  { ask: 'Now a harder one. Which is most cooked?',
+    jobs: [['Judge', 7.63], ['Barber', 9.48], ['ER doctor', 7.66], ['Dentist', 4.56]],
+    say: 'Barbers edge out judges and score double what dentists do.', by: STUDY, url: PAPER },
+  { say: 'Actually? It might be worse than expected.' },
+  { film: 'barber-magic',   say: 'This barber is teaching robots to cut hair.',            by: 'Taiyadi “Magic” Day, on ABC7 News',        url: 'https://abc7news.com/post/heres-old-school-san-jose-barber-taiyadi-magic-day-is-now-teaching-robots-cut-hair-ai-instawork-robotics/19754964/', vol: 1, whole: true },
+  { film: 'barber-dre',     say: 'This one gets paid to train robots while he works.',     by: 'Dre Wooden, in The New York Times',        url: 'https://www.youtube.com/watch?v=H7_KofwTsXw', vol: 1 },
+  { film: 'trainers',       say: 'Thousands of people now have a second job training robots.', by: 'The New York Times',                   url: 'https://www.youtube.com/watch?v=H7_KofwTsXw', vol: 1 },
+  { board: 'pay',           say: 'They film their own work, and robots learn from it.',    by: 'Los Angeles Times and Bloomberg',          url: 'https://www.aol.com/finance/why-hundreds-people-l-strapping-100000673.html' },
+  { ask: 'Last one. Which is least cooked?', least: true,
+    jobs: [['Plumber', 7.43], ['Electrician', 15.09], ['Massage therapist', 1.19], ['Firefighter', 7.04]],
+    say: 'Massage therapists. A chatbot can’t rub your back.', by: STUDY, url: PAPER },
+  { board: 'jobs', say: 'How cooked is your job?', by: 'Microsoft Research, after a chart by @LearningToan', url: PAPER },
+
+  { say: 'That was one year.' },
+  { board: 'leap',          say: 'An unreleased AI can do hours of expert work in its head.', by: 'METR, posted by @RyanGreenblatt',      url: X+'RyanGreenblatt/status/2135506013218627865' },
+  { say: '2027 is gonna be a very weird year.' },
+  { board: 'post', post: () => CHAD, say: 'This is how we talk behind your back.', by: 'Posted by @ChadAppDev', url: X+'ChadAppDev/status/2135605387269222814' },
+
+  /* What it means, and what to do about it */
+  { say: 'What does it mean for the year ahead?' },
+  { board: 'thread',        say: 'Only a few people will make something great.',           by: 'Posted by @thedavidboyd and @Brobro',      url: X+'Brobro/status/2135864197091049685' },
+  { board: 'noise',         say: 'Good luck filtering the noise.',                         by: 'Sensor Tower, January to June 2026',       url: 'https://9to5mac.com/2026/07/20/report-app-store-added-nearly-as-many-new-apps-in-h1-2026-as-in-all-of-2025' },
+
+  { say: 'A lot of people want to resist.', more: 'They spent a lifetime mastering a craft, and now it feels like losing who they are.' },
+  { say: '“A bunch of idiots with tractors will outperform one expert with a scythe.”', beat: 6, from: 'lauren', by: 'Posted by @poteto', url: X+'poteto/status/2135926240011817284' },
+
+  { say: 'So here are my six rules.' },
+  { rule: 1, say: 'Use these tools for everything they can do.', more: 'You’ve seen what they did this year. Give them something hard.' },
+  { rule: 2, say: 'Don’t launch your app the next day.', more: 'That’s the trap. You see what AI can do and rush to launch, and so does everyone else, right when it matters least.' },
+
+  { rule: 3, say: 'Avoid image generators for complex graphics.', more: 'If it has text, icons or layers, ask your agent to build it with tools on your computer. You’ll get something more organic.' },
+  { board: 'slop',          say: 'Otherwise, you get slop.',                               by: 'Merriam-Webster’s 2025 word of the year',  url: 'https://techcrunch.com/2025/12/15/merriam-webster-names-slop-the-word-of-the-year/' },
+  { board: 'signs',         say: 'You’ve seen it in restaurant windows.',                  by: 'Chicago Tribune and NBC News photos',      url: 'https://www.theepochtimes.com/bright/off-putting-or-a-fine-tool-ai-slop-on-restaurant-signage-is-becoming-rampant-and-repugnant-6124559' },
+  { board: 'flyer',         say: 'Need a flyer? Have your agent build it.',                by: 'Same request, Recraft V2 and Claude' },
+
+  { rule: 4, say: 'Let your agent use your computer.', more: 'Then it can work in the same apps and browser you do.' },
+  { board: 'switches',      say: 'In ChatGPT on your computer, turn both of these on.',    by: 'OpenAI’s setup guide',                     url: 'https://learn.chatgpt.com/docs/computer-use' },
+
+  { rule: 5, say: 'Don’t go to AI for criticism or validation.', more: 'It talks like a best friend who only tells you what you want to hear.' },
+  { film: 'south-park',     say: 'It will love every idea you have.',                      by: 'South Park, “Sickofancy”',                 url: 'https://youtu.be/sDf_TgzrAv8', vol: .61, whole: true },
+  { board: 'agree',         say: 'AI takes your side 49% more often than people do.',      by: 'Study of 11 AI models in Science, 2026',   url: 'https://doi.org/10.1126/science.aec8352' },
+  { board: 'psychosis',     say: 'At its worst, it has a name.',                           by: 'Wikipedia, AI-induced psychosis',          url: 'https://en.wikipedia.org/wiki/AI-induced_psychosis' },
+
+  { rule: 6, say: 'Put your time into real people.', more: 'They’ll tell you when an idea is bad.' },
+  { board: 'people',        say: 'Businesses need more relationships.' },
+  { say: 'Focus on family, friends and real connections. That part isn’t over.', focus: ['Family.', 'Friends.', 'Real connections.'], more: 'That part isn’t over.' }
+];
+
+/* Median monthly revenue growth, %, November 2025 to mid December 2026 */
+const GROWTH = [
+  ['$100K to $500K', [.21,0,.42,.88,.06,.18,0,0,0,0,.05,-.24,-.54,-.87]],
+  ['$500K to $1M',   [1.12,0,1.03,1.42,.83,.77,.31,.39,0,.11,.68,-.09,-.53,-.86]],
+  ['$1M to $5M',     [1.33,.35,1.41,1.97,1.35,1.35,.82,1,.32,.58,.92,.14,-.03,-.4]],
+  ['Over $5M',       [2.37,1.19,2.51,2.69,2.28,2.28,1.99,1.85,1.5,1.6,1.93,.85,.32,-.09]]
+];
+/* ServiceNow closing price, as days since December 31, 2025 : dollars */
+const SHARES = '0:153.2 2:147.4 5:147.6 6:148.8 7:150.9 8:146.2 9:141.8 12:142.6 13:138.2 14:134.6 15:131.2 16:127.3 20:125.4 21:125.3 22:128.6 23:133.1 26:136.3 27:131.8 28:129.6 29:116.7 30:117.0 33:118.0 34:109.8 35:111.1 36:102.6 37:100.7 40:103.9 41:106.5 42:100.6 43:103.3 44:107.1 48:105.9 49:107.8 50:107.4 51:104.3 54:100.8 55:102.5 56:104.2 57:109.3 58:108.0 61:109.4 62:113.2 63:113.9 64:120.4 65:124.3 68:121.9 69:116.6 70:115.6 71:113.0 72:113.6 75:114.9 76:116.7 77:113.7 78:113.3 79:110.4 82:110.9 83:104.7 84:103.1 85:103.6 86:99.4 89:105.0 90:104.6 91:104.0 92:102.0 96:102.4 97:100.6 98:97.5 99:89.8 100:83.0 103:89.1 104:87.8 105:94.2 106:96.4 107:96.7 110:99.7 111:100.1 112:103.1 113:84.8 114:90.2 117:90.4 118:90.5 119:88.9 120:88.3 121:91.2 124:92.0 125:92.0 126:89.1 127:93.6 128:91.2 131:91.5 132:89.0 133:87.1 134:90.5 135:95.1 138:103.4 139:101.8 140:103.3 141:99.7 142:102.1 146:99.9 147:102.1 148:108.7 149:124.4 152:135.9 153:127.7 154:117.9 155:119.4 156:112.4 159:114.2 160:107.0 161:106.1 162:103.1 163:102.2 166:104.2 167:101.3 168:95.5 169:95.0 173:93.0 174:95.9 175:93.8 176:89.5 177:98.3 180:100.0 181:99.3 182:105.8 183:106.3 187:107.9 188:110.7 189:107.8 190:108.8 191:107.7 194:111.3 195:104.8 196:104.7 197:104.0 198:103.2 201:104.7 202:102.1 203:95.5 204:91.9 205:98.8 208:105.6 209:110.6 210:115.8 211:110.1 212:111.2 215:114.2 216:118.1 217:117.2 218:117.3 219:124.9 222:127.4 223:127.5 224:124.9 225:127.2 226:124.0 229:117.7 230:119.5 231:127.2 232:129.8 233:128.5 236:128.1 237:127.0 238:125.8 239:138.4 240:144.7 243:148.0 244:142.9 245:136.7 246:145.6 247:141.3 251:134.2 252:131.1 253:131.2 254:132.5 257:142.4 258:141.9 259:139.8 260:138.5 261:135.5 264:137.7 265:137.0 266:140.8 267:137.8 268:135.6 271:131.4 272:129.9 273:134.0 274:137.8 275:134.4 278:136.1 279:138.0 280:137.9 281:139.8 282:140.9 285:140.3 286:138.6 287:140.0 288:148.6 289:142.0 292:145.4 293:149.5 294:153.1 295:157.0 296:159.0 299:158.2 300:154.8 301:150.1 302:109.7 303:105.1 306:106.0 307:109.2 308:108.8 309:102.4 310:102.0 313:102.8 314:99.6 315:102.8 316:100.7 317:102.2 320:99.4 321:92.9 322:90.6 323:88.9 324:87.6 327:91.7 328:91.7 329:92.2 331:92.8 334:90.7 335:90.6 336:90.0 337:87.8 338:84.5 341:83.5 342:86.2 343:84.0 344:79.9 345:75.6 348:78.0 349:77.3 350:75.9 351:79.1 352:79.5 355:78.6'.split(' ').map(p => p.split(':').map(Number));
+
+const $ = s => document.querySelector(s);
+const el = (tag, cls) => Object.assign(document.createElement(tag), cls ? { className: cls } : {});
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const stage = $('#stage'), dots = $('#dots'), credit = $('#credit');
+const playBtn = $('#play'), soundBtn = $('#sound'), fullBtn = $('#full');
+let at = -1, timer = 0, sound = true, paused = false;
+
+/* ---------- Build ---------- */
+const words = (host, text) => {
+  text.split(' ').forEach((t, i, all) => {
+    const s = el('span', 'w'); s.style.setProperty('--i', i);
+    s.textContent = t; host.append(s, i < all.length - 1 ? ' ' : '');
+  });
+  return host;
+};
+
+/* ---------- Graphs and lists ---------- */
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const svg = (tag, at, host, text) => {
+  const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in at) k === 'style' ? n.style.cssText = at[k] : n.setAttribute(k, at[k]);
+  if (text !== undefined) n.textContent = text; if (host) host.append(n); return n;
+};
+// A curve that passes through every point and never overshoots one
+const curve = p => {
+  const n = p.length, m = [], s = [];
+  for (let i = 0; i < n - 1; i++) s[i] = (p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]);
+  for (let i = 0; i < n; i++) { const a = s[i - 1] ?? s[0], b = s[i] ?? s[n - 2]; m[i] = a * b <= 0 ? 0 : 2 * a * b / (a + b); }
+  return 'M' + p[0] + p.slice(1).map((q, i) => { const h = (q[0] - p[i][0]) / 3; return `C${p[i][0] + h},${p[i][1] + m[i] * h} ${q[0] - h},${q[1] - m[i + 1] * h} ${q}`; }).join('');
+};
+const px = (host, name) => { const t = el('i'); t.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`; host.append(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
+// Moving the pointer over a graph reads out the nearest value
+const probe = (g, host, find) => {
+  const box = svg('g', { class: 'probe' }, g), l = svg('line', { class: 'mark' }, box), c = svg('circle', { r: 6, fill: '#fff', stroke: '#000', 'stroke-width': 2 }, box), t = svg('text', { class: 'soft', 'text-anchor': 'middle', style: 'font-size:var(--t1);fill:#fff;paint-order:stroke;stroke:#000;stroke-width:6px;stroke-linejoin:round' }, box);
+  host.onpointermove = e => {
+    const r = host.getBoundingClientRect(), hit = e.pointerType === 'mouse' && find(e.clientX - r.left, e.clientY - r.top);
+    box.classList.toggle('on', !!hit); if (!hit) return;
+    for (const [k, v] of Object.entries({ x1: hit.x, x2: hit.x, y1: hit.top, y2: hit.bottom })) l.setAttribute(k, v);
+    c.setAttribute('cx', hit.x); c.setAttribute('cy', hit.y);
+    t.textContent = hit.text; t.setAttribute('x', Math.max(hit.min, Math.min(hit.max, hit.x))); t.setAttribute('y', hit.top - 8);
+  };
+  host.onpointerleave = () => box.classList.remove('on');
+};
+const minus = n => (n < 0 ? '−' : n ? '+' : '') + Math.abs(n).toFixed(2) + '%';
+
+/* ---------- All 785 jobs: a dot each, toured one at a time, or looked up by name ---------- */
+const BANDS = [['Raw', 0, 5], ['Rare', 5, 10], ['Medium rare', 10, 14], ['Medium', 14, 25], ['Well done', 25, 35], ['Burnt', 35, 50]];
+const TOUR = ['Roofers', 'Dentists, General', 'Hairdressers, Hairstylists, and Cosmetologists', 'Barbers', 'Registered Nurses', 'Electricians', 'Chief Executives', 'Lawyers', 'Accountants and Auditors', 'Graphic Designers', 'Waiters and Waitresses', 'Software Developers', 'Cashiers', 'News Analysts, Reporters, and Journalists', 'Historians', 'Interpreters and Translators'];
+const jobs = (() => {
+  const all = $('#jobs').textContent.trim().split('\n').map(l => { const k = l.indexOf(' '), t = l.slice(k + 1); return { n: +l.slice(0, k), t, w: t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) }; });
+  const named = new Map(all.map(j => [j.t, j]));
+  const alias = $('#alias').textContent.trim().split('\n').map(l => { const [k, v] = l.split('='); return { k: ' ' + k, v: v.split(';').map(t => named.get(t)) }; });
+  const heat = n => { const s = [[134, 80, 50], [231, 102, 36], [255, 184, 122]], k = Math.min(1.999, n / 24), i = k | 0; return `rgb(${s[i].map((a, c) => Math.round(a + (s[i + 1][c] - a) * (k - i)))})`; };
+  let host, plot, call, input, list, pin, g, geo, cur = null, hits = [], over = false, stop = 0, due = Infinity;
+
+  const find = q => {
+    q = q.toLowerCase().trim(); if (!q) return [];
+    const forms = q.split(/[^a-z0-9]+/).filter(Boolean).map(t => [t, t.length > 3 && t.endsWith('s') ? t.slice(0, -1) : t, t.length > 4 && t.endsWith('y') ? t.slice(0, -1) + 'ies' : t]);
+    const one = q.length > 3 && q.endsWith('s') ? q.slice(0, -1) : q;
+    const fits = (f, w) => f.some(x => w.startsWith(x));
+    const known = q.length < 2 ? [] : alias.filter(a => a.k.includes(' ' + one)).sort((a, b) => a.k.indexOf(' ' + one) - b.k.indexOf(' ' + one)).flatMap(a => a.v);
+    // "uber driver": one word is everyday, the other is in the official title
+    if (forms.length > 1) alias.forEach(a => { const k = a.k.trim().split(' '); if (forms.some(f => k.some(w => fits(f, w)))) known.push(...a.v.filter(j => forms.every(f => k.some(w => fits(f, w)) || j.w.some(w => fits(f, w))))); });
+    const near = j => { const p = forms.map(f => j.w.findIndex(w => f.some(x => w.startsWith(x)))); return p.includes(-1) ? -1 : p[0]; };
+    const plain = all.map(j => [near(j), j]).filter(p => p[0] >= 0).sort((a, b) => a[0] - b[0] || a[1].w.length - b[1].w.length || a[1].t.length - b[1].t.length).map(p => p[1]);
+    const lead = plain.filter(j => j.w.length < 3 && forms.length === j.w.length || j.w.length === 1);      // the exact job comes first
+    const same = all.filter(j => j.t.toLowerCase() === q);
+    return [...new Set([...same, ...lead, ...known, ...plain])];
+  };
+  const band = n => BANDS.find(b => n < b[2])[0];
+
+  function point(j, glide) {
+    cur = j; const on = !!j;
+    list.querySelectorAll('button').forEach((b, i) => b.classList.toggle('cur', hits[i] === j));
+    call.classList.toggle('on', on); pin.classList.toggle('on', on); if (!j) return;
+    call.firstChild.textContent = j.t; call.lastChild.textContent = `${band(j.n)}, ${Math.round(j.n)} out of 100`;
+    const { x0, x1, b, p, tall } = geo, w = call.offsetWidth, h = call.offsetHeight, f = input.closest('.finder'); let left = Math.max(x0 - p, Math.min(x1 + p - w, j.x - w / 2));
+    let top = 0; tall.forEach((n, c) => { const x = x0 + (c + .5) * p; if (x > left - p && x < left + w + p) top = Math.max(top, n); });
+    const y = Math.max(0, b - top * p - h - p * 1.6 - 6);
+    if (y < f.offsetTop + f.offsetHeight + 12) left = Math.max(0, Math.min(left, f.offsetLeft > 100 ? f.offsetLeft - w - 24 : left));      // keep clear of the search box
+    call.classList.toggle('glide', !!glide); call.style.transform = `translate(${left}px,${y}px)`;
+    const [l, c] = pin.children; l.setAttribute('x1', j.x); l.setAttribute('x2', j.x); l.setAttribute('y1', y + h + 8); l.setAttribute('y2', j.y);
+    c.setAttribute('cx', j.x); c.setAttribute('cy', j.y);
+  }
+  function search() {
+    const q = input.value; hits = find(q); list.replaceChildren();
+    hits.slice(0, 5).forEach(j => {
+      const li = el('li'), b = el('button'), s = el('span'), n = el('span'); s.textContent = j.t; n.textContent = Math.round(j.n);
+      b.append(s, n); b.onclick = () => { point(j, true); input.focus(); }; li.append(b); list.append(li);
+    });
+    if (q.trim() && !hits.length) { const li = el('li'); li.textContent = 'No match. Try a simpler job name.'; list.append(li); }
+    const set = new Set(hits); g.classList.toggle('seek', !!q.trim()); host.classList.toggle('asking', !!q.trim()); all.forEach(j => j.c.classList.toggle('hit', set.has(j)));
+    point(hits[0] || null, !!cur); due = performance.now() + 1200;
+  }
+  return {
+    build(h) {
+      host = h; host.classList.add('jobs'); plot = el('div'); call = el('div', 'call'); call.append(el('strong'), el('span'));
+      const f = el('div', 'finder'), label = el('label'); input = el('input'); list = el('ol');
+      Object.assign(input, { placeholder: 'Find your job', autocomplete: 'off', spellcheck: false, maxLength: 40 }); input.setAttribute('aria-label', 'Find your job');
+      const s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, label); svg('circle', { cx: 10.5, cy: 10.5, r: 6.5 }, s); svg('path', { d: 'm15.6 15.6 4.4 4.4' }, s);
+      label.append(input); f.append(label, list); host.append(plot, call, f);
+      input.oninput = search;
+      input.onkeydown = e => {
+        const step = { ArrowDown: 1, Enter: 1, ArrowUp: -1 }[e.key], n = Math.min(innerWidth > 820 ? 5 : 3, hits.length);
+        if (step) { if (n) point(hits[(Math.max(0, hits.indexOf(cur)) + step + n) % n], true); }
+        else if (e.key === 'Escape') { if (input.value) { input.value = ''; search(); } else input.blur(); }
+        else if (e.key === 'PageDown' || e.key === 'PageUp' || (!input.value && e.key.startsWith('Arrow'))) return;      // clickers still turn the page
+        e.stopPropagation(); if (step) e.preventDefault();
+      };
+      host.onpointermove = e => {
+        if (e.pointerType !== 'mouse' || !geo || e.target.closest('.finder')) return;
+        const r = host.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, d = geo.p * 1.1;
+        all.forEach(j => { const k = Math.hypot(j.x - x, j.y - y); if (k < d) { d = k; best = j; } });
+        if (best) { over = true; if (best !== cur) point(best); } else if (over) this.off();
+      };
+      host.onpointerleave = () => { if (over) this.off(); };
+    },
+    off() { over = false; due = performance.now() + 2200; if (input.value.trim()) point(hits[0] || null, true); },
+    draw() {
+      const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), slim = W < 820;
+      const x0 = W * .07, x1 = W * .93, b = H - t1 * 2.8, top = slim ? 215 : H * .06 + t2 * 1.3 + t1 * 2.4;
+      let p = 26, cols, tall; do { p -= .25; cols = Math.floor((x1 - x0) / p); tall = Array(cols).fill(0); all.forEach(j => tall[Math.min(cols - 1, j.n / 50 * cols | 0)]++); } while (p > 3 && Math.max(...tall) * p > b - top);
+      p = (x1 - x0) / cols; geo = { x0, x1, b, p, tall }; plot.replaceChildren();
+      const s = svg('svg', { role: 'img', 'aria-label': '785 jobs by AI score out of 100. Roofers score 1, translators score 49.' }, plot), fill = Array(cols).fill(0);
+      g = svg('g', {}, s);
+      [...all].reverse().forEach(j => { const c = Math.min(cols - 1, j.n / 50 * cols | 0); j.x = x0 + (c + .5) * p; j.y = b - (fill[c]++ + .5) * p - 5; j.c = svg('circle', { cx: j.x, cy: j.y, r: p * .4, style: `--x:${(c / cols).toFixed(3)};fill:${heat(j.n)}` }, g); });
+      BANDS.forEach(([t, lo, hi]) => {
+        const a = x0 + lo / 50 * (x1 - x0) + 2, z = x0 + hi / 50 * (x1 - x0) - 2;
+        svg('line', { x1: a, x2: z, y1: b, y2: b, class: 'rule' }, s);
+        if (!slim || /Raw|^Medium$|Well|Burnt/.test(t)) svg('text', { x: (a + z) / 2, y: b + t1 * 1.9, class: 'soft', 'text-anchor': 'middle', style: `font-size:${t === 'Medium rare' ? 'calc(var(--t1)*.86)' : 'var(--t1)'}` }, s, t);
+      });
+      pin = svg('g', { class: 'pin' }, s); svg('line', {}, pin); svg('circle', { r: Math.max(6, p * .55), class: 'ring', style: 'opacity:1;transform:none;transition:none' }, pin);
+      if (host.closest('.open')) g.classList.add('calm');
+      if (input.value.trim()) search(); else if (cur) point(cur);
+    },
+    begin() { g.classList.remove('calm'); stop = 0; over = false; due = performance.now() + (calm ? 0 : 2100); clearTimeout(this.t); this.t = setTimeout(() => g.classList.add('calm'), 2400); },
+    tick(now) { if (now < due || over || input.value.trim()) return; point(named.get(TOUR[stop++ % TOUR.length]), !!cur); due = calm ? Infinity : now + 2600; },
+    end() { clearTimeout(this.t); input.value = ''; input.blur(); search(); due = Infinity; },
+    find
+  };
+})();
+
+/* Security flaws made public each year (CVE records), counted December 23, 2026 */
+const CVES = [[2016, 6457], [2017, 14642], [2018, 16510], [2019, 17308], [2020, 18363], [2021, 20177], [2022, 24999], [2023, 28847], [2024, 39924], [2025, 48149], [2026, 124842]];
+
+/* The post on the banks slide. Text between stars lights up. */
+const POST = { name: 'The Hormuz Letter', at: '@HormuzLetter', foot: '07:54 · 12/22/26 · 427K Views', pic: 'face-hormuzletter.webp', text: [
+  'BREAKING: *European Central Bank warns banks* to urgently prepare for AI cyberattacks *"on a previously unimaginable scale."*',
+  'ECB urges all Europeans to *stock up on emergency cash at home*, in case digital payment systems soon collapse.',
+  'It comes just days after *Canada and New Zealand* urged all their citizens to prepare for AI cyberattacks on critical infrastructure and stock up on emergency cash.',
+  'US bank executives are already privately comparing the AI cyberattack threat to *Defcon 1*, the highest US military alert level.'] };
+
+/* The post on the last slide, word for word */
+const CHAD = { name: 'Chad', at: '@ChadAppDev', foot: '00:16 · 12/23/26 · 36.7K Views', pic: 'face-chadappdev.webp', text: [
+  'We really are in an *echo chamber*',
+  'Met a ~40 year old developer today who told me he only uses AI for grunt work',
+  'I told him the latest models can *literally do everything better and faster than him*, and he started going on about "messy code" and how it\'s "unmaintainable"',
+  '*We\'re years ahead of the normies*, but even a huge chunk of established engineers have *no idea what this technology is capable of*'] };
+
+/* Problem solving with no written reasoning. Days since November 1, 2025, then years of progress past Mythos 5.2, read off METR's chart. */
+const LEAP = [['Claude Opus 4.5', 9, -.94], ['Claude Opus 4.6', 79, -1.02], ['Claude Mythos Preview', 115, -.33], ['Claude Mythos 5', 178, -.69], ['Model 2, never released', 273, -.21], ['Claude Mythos 5.1', 279, -.42], ['Claude Mythos 5.2', 312, 0], ['Model 4, unreleased', 328, .49]];
+const MODEL7 = [374, 1.9, 3.6];      // METR's estimated range
+
+/* The argument slide: a post and its reply, word for word */
+const THREAD = [
+  { name: 'Boyd', at: '@thedavidboyd', pic: 'face-thedavidboyd.webp', text: [
+    'If you handed anyone all the best tools, film crews, state of the art audio equipment and engineers, everything in the universe you’d need–and told them go make the best story you can. *How many people would make something good? Very few*'] },
+  { name: 'bro', at: '@Brobro', pic: 'face-brobro.webp', text: [
+    'But everyone tried so you gotta *find the high-quality needle in this hay stack* 🥲'] }];
+
+/* Last slide: where each light sits, in percent of the screen, its size, color and strength */
+const LIGHTS = [[7, 20, 17, '255,170,92', .34], [17, 62, 23, '255,140,84', .3], [3, 88, 14, '255,205,130', .36], [27, 12, 11, '255,196,120', .3], [30, 93, 18, '255,158,96', .3], [13, 40, 8, '255,222,165', .4], [45, 98, 10, '255,214,150', .28], [52, 3, 13, '255,150,90', .24], [71, 9, 16, '255,188,110', .32], [90, 16, 21, '255,142,86', .3], [83, 46, 10, '255,222,165', .34], [95, 58, 18, '255,176,100', .34], [76, 88, 21, '255,150,88', .3], [92, 92, 13, '255,210,140', .36], [61, 95, 9, '255,190,120', .26], [38, 5, 7, '255,226,175', .3], [22, 80, 7, '255,232,190', .4], [84, 74, 7, '255,232,190', .36]];
+
+/* Who shared the tractor line. The post says someone else said it first. */
+const FACES = { lauren: 'face-lauren.webp' };
+
+/* The flyer an agent built, piece by piece. Every part is a drawing, so it stays sharp at any size. */
+const FLYER = '<svg viewBox="0 0 800 1200" role="img" aria-label="Taco Night. Every Friday, 5 to 9 pm. $3 tacos. Live music. Bring the family."><rect width="800" height="1200" fill="#fff0d2"/><g class="pc drop" style="--n:0"><path d="M-10 22Q400 62 810 22" fill="none" stroke="#2b120c" stroke-width="4"/><path fill="#d9301f" fill-rule="evenodd" d="M14 34h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM92.0 84.1l7 -11 7 11 -7 11zM80.0 104.9l7 -11 7 11 -7 11zM56.0 104.9l7 -11 7 11 -7 11zM44.0 84.1l7 -11 7 11 -7 11zM56.0 63.4l7 -11 7 11 -7 11zM80.0 63.4l7 -11 7 11 -7 11zM67.0 84.1a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM28.0 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM51.5 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM75.0 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM98.5 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM28.0 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM51.5 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM75.0 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM98.5 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/><path fill="#0d5442" fill-rule="evenodd" d="M144 41h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM222.0 91.3l7 -11 7 11 -7 11zM210.0 112.1l7 -11 7 11 -7 11zM186.0 112.1l7 -11 7 11 -7 11zM174.0 91.3l7 -11 7 11 -7 11zM186.0 70.5l7 -11 7 11 -7 11zM210.0 70.5l7 -11 7 11 -7 11zM197.0 91.3a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM158.0 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM181.5 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM205.0 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM228.5 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM158.0 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM181.5 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM205.0 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM228.5 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/><path fill="#ffb71b" fill-rule="evenodd" d="M274 45h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM352.0 95.5l7 -11 7 11 -7 11zM340.0 116.2l7 -11 7 11 -7 11zM316.0 116.2l7 -11 7 11 -7 11zM304.0 95.5l7 -11 7 11 -7 11zM316.0 74.7l7 -11 7 11 -7 11zM340.0 74.7l7 -11 7 11 -7 11zM327.0 95.5a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM288.0 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM311.5 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM335.0 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM358.5 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM288.0 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM311.5 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM335.0 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM358.5 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/><path fill="#f0567e" fill-rule="evenodd" d="M404 45h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM482.0 95.5l7 -11 7 11 -7 11zM470.0 116.2l7 -11 7 11 -7 11zM446.0 116.2l7 -11 7 11 -7 11zM434.0 95.5l7 -11 7 11 -7 11zM446.0 74.7l7 -11 7 11 -7 11zM470.0 74.7l7 -11 7 11 -7 11zM457.0 95.5a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM418.0 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM441.5 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM465.0 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM488.5 58a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM418.0 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM441.5 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM465.0 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM488.5 133a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/><path fill="#0d5442" fill-rule="evenodd" d="M534 41h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM612.0 91.3l7 -11 7 11 -7 11zM600.0 112.1l7 -11 7 11 -7 11zM576.0 112.1l7 -11 7 11 -7 11zM564.0 91.3l7 -11 7 11 -7 11zM576.0 70.5l7 -11 7 11 -7 11zM600.0 70.5l7 -11 7 11 -7 11zM587.0 91.3a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM548.0 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM571.5 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM595.0 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM618.5 54a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM548.0 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM571.5 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM595.0 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM618.5 129a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/><path fill="#d9301f" fill-rule="evenodd" d="M664 34h122v94q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0q-10.17 22 -20.33 0zM742.0 84.1l7 -11 7 11 -7 11zM730.0 104.9l7 -11 7 11 -7 11zM706.0 104.9l7 -11 7 11 -7 11zM694.0 84.1l7 -11 7 11 -7 11zM706.0 63.4l7 -11 7 11 -7 11zM730.0 63.4l7 -11 7 11 -7 11zM717.0 84.1a8 8 0 1 0 16 0a8 8 0 1 0 -16 0zM678.0 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM701.5 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM725.0 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM748.5 47a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM678.0 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM701.5 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM725.0 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0zM748.5 122a4.500 4.500 0 1 0 9 0a4.500 4.500 0 1 0 -9 0z"/></g><g class="pc rise" style="--n:1"><path fill="#d9301f" d="M200.7 191.8V234.1H155.5V362H102.1V234.1H57.4V191.8ZM319.5 336.3H262.7L254.3 362H198.3L260.6 191.8H322.1L384.1 362H327.9ZM306.5 296.1 291.1 248.8 275.7 296.1ZM470.7 190.1Q492.8 190.1 510.2 198.4Q527.7 206.7 538.6 221.8Q549.5 237 553.1 257.2H496.9Q493 248.8 485.9 244.1Q478.9 239.4 469.7 239.4Q456.3 239.4 448.4 249.5Q440.6 259.6 440.6 276.7Q440.6 293.7 448.4 303.8Q456.3 313.9 469.7 313.9Q478.9 313.9 485.9 309.2Q493 304.5 496.9 296.1H553.1Q549.5 316.3 538.6 331.5Q527.7 346.6 510.2 354.9Q492.8 363.2 470.7 363.2Q445 363.2 426 352.3Q407 341.3 396.8 321.6Q386.5 301.9 386.5 276.7Q386.5 251.4 396.8 231.7Q407 212 426 201Q445 190.1 470.7 190.1ZM562.8 276.2Q562.8 251.2 574.5 231.2Q586.3 211.3 606.4 200.1Q626.5 188.9 650.5 188.9Q674.6 188.9 694.5 200.1Q714.5 211.3 726.1 231.2Q737.8 251.2 737.8 276.2Q737.8 301.2 726.1 321.1Q714.5 341.1 694.4 352.4Q674.3 363.7 650.5 363.7Q626.5 363.7 606.4 352.4Q586.3 341.1 574.5 321.1Q562.8 301.2 562.8 276.2ZM683.7 276.2Q683.7 258.6 675 248.4Q666.4 238.2 650.5 238.2Q634.4 238.2 625.8 248.4Q617.1 258.6 617.1 276.2Q617.1 293.5 625.8 303.7Q634.4 313.9 650.5 313.9Q666.4 313.9 675 303.7Q683.7 293.5 683.7 276.2Z"/></g><g class="pc rise" style="--n:2"><path fill="#d9301f" d="M215 560H166.3L114.7 481.9V560H66V404.6H114.7L166.3 484.1V404.6H215ZM281.3 404.6V560H232.5V404.6ZM394.1 457.7Q391.2 453.1 386 450.6Q380.7 448.1 373.2 448.1Q359.2 448.1 351.5 457.2Q343.8 466.3 343.8 482.1Q343.8 500.3 352.4 509.3Q360.9 518.3 378.7 518.3Q395.6 518.3 405.9 504.7H367.1V470.2H446.3V519Q436.2 536.3 418.4 548.7Q400.7 561.1 373.4 561.1Q349.3 561.1 331.4 551.1Q313.5 541.1 304 523.1Q294.4 505.1 294.4 482.1Q294.4 459 304 441Q313.5 423.1 331.3 413.1Q349.1 403.1 373 403.1Q403.5 403.1 422.7 417.8Q441.9 432.5 445.4 457.7ZM603.2 404.6V560H554.5V499.4H508.2V560H459.5V404.6H508.2V460.6H554.5V404.6ZM742.8 404.6V443.2H701.5V560H652.8V443.2H612V404.6Z"/></g><g class="pc rise" style="--n:3"><path fill="#d98a1e" d="M86 930A292 292 0 0 1 670 930q0 16 -18 16H104q-18 0 -18 -16z"/></g><g class="pc pop" style="--n:4"><path fill="#3f9a3c" d="M103 900Q71 877 91 862Q79 840 118 834Q92 804 116 795Q110 771 149 774Q131 739 156 736Q156 711 193 724Q184 685 209 688Q216 664 248 685Q249 646 273 654Q285 632 311 661Q321 623 342 637Q359 619 378 653Q397 619 414 637Q435 623 445 661Q471 632 483 654Q507 646 508 685Q540 664 547 688Q572 685 563 724Q600 711 600 736Q625 739 607 774Q646 771 640 795Q664 804 638 834Q677 840 665 862Q685 877 653 900L378 930z"/><path fill="#6cc04a" transform="translate(378 930) scale(.955) translate(-378 -930)" d="M103 900Q71 877 91 862Q79 840 118 834Q92 804 116 795Q110 771 149 774Q131 739 156 736Q156 711 193 724Q184 685 209 688Q216 664 248 685Q249 646 273 654Q285 632 311 661Q321 623 342 637Q359 619 378 653Q397 619 414 637Q435 623 445 661Q471 632 483 654Q507 646 508 685Q540 664 547 688Q572 685 563 724Q600 711 600 736Q625 739 607 774Q646 771 640 795Q664 804 638 834Q677 840 665 862Q685 877 653 900L378 930z"/></g><g class="pc pop" style="--n:5"><circle cx="116" cy="872" r="25" fill="#8f4420"/><circle cx="133" cy="822" r="24" fill="#7a3518"/><circle cx="158" cy="777" r="27" fill="#8f4420"/><circle cx="191" cy="738" r="23" fill="#7a3518"/><circle cx="231" cy="706" r="26" fill="#8f4420"/><circle cx="277" cy="682" r="25" fill="#7a3518"/><circle cx="327" cy="667" r="23" fill="#8f4420"/><circle cx="378" cy="662" r="26" fill="#7a3518"/><circle cx="429" cy="667" r="23" fill="#8f4420"/><circle cx="479" cy="682" r="26" fill="#7a3518"/><circle cx="525" cy="706" r="23" fill="#8f4420"/><circle cx="565" cy="738" r="24" fill="#7a3518"/><circle cx="598" cy="777" r="26" fill="#8f4420"/><circle cx="623" cy="822" r="28" fill="#7a3518"/><circle cx="640" cy="872" r="24" fill="#8f4420"/></g><g class="pc pop" style="--n:6"><g transform="translate(111 843) rotate(278)"><rect x="-19" y="-17" width="38" height="34" rx="8" fill="#d9301f"/><rect x="-12" y="-11" width="13" height="8" rx="4" fill="#ff7a62"/></g><g transform="translate(158 755) rotate(313)"><rect x="-30" y="-5" width="60" height="11" rx="5.500" fill="#ffb71b"/><rect x="-20" y="8" width="48" height="10" rx="5" fill="#ffd566"/></g><g transform="translate(234 689) rotate(345)"><rect x="-19" y="-17" width="38" height="34" rx="8" fill="#d9301f"/><rect x="-12" y="-11" width="13" height="8" rx="4" fill="#ff7a62"/></g><g transform="translate(328 654) rotate(352)"><rect x="-30" y="-5" width="60" height="11" rx="5.500" fill="#ffb71b"/><rect x="-20" y="8" width="48" height="10" rx="5" fill="#ffd566"/></g><g transform="translate(428 654) rotate(367)"><rect x="-19" y="-17" width="38" height="34" rx="8" fill="#d9301f"/><rect x="-12" y="-11" width="13" height="8" rx="4" fill="#ff7a62"/></g><g transform="translate(522 689) rotate(408)"><rect x="-30" y="-5" width="60" height="11" rx="5.500" fill="#ffb71b"/><rect x="-20" y="8" width="48" height="10" rx="5" fill="#ffd566"/></g><g transform="translate(598 755) rotate(395)"><rect x="-19" y="-17" width="38" height="34" rx="8" fill="#d9301f"/><rect x="-12" y="-11" width="13" height="8" rx="4" fill="#ff7a62"/></g><g transform="translate(645 843) rotate(445)"><rect x="-30" y="-5" width="60" height="11" rx="5.500" fill="#ffb71b"/><rect x="-20" y="8" width="48" height="10" rx="5" fill="#ffd566"/></g></g><g class="pc rise" style="--n:7"><path fill="#ffc64a" d="M106 938A262 252 0 0 1 630 938q0 22 -24 22H130q-24 0 -24 -22z"/><g fill="#eda52c"><ellipse cx="228" cy="860" rx="20" ry="10" transform="rotate(-30 228 860)"/><ellipse cx="318" cy="770" rx="15" ry="8" transform="rotate(10 318 770)"/><ellipse cx="418" cy="870" rx="24" ry="11" transform="rotate(15 418 870)"/><ellipse cx="508" cy="810" rx="17" ry="9" transform="rotate(40 508 810)"/><ellipse cx="338" cy="890" rx="12" ry="6" transform="rotate(0 338 890)"/><ellipse cx="548" cy="890" rx="15" ry="8" transform="rotate(-20 548 890)"/><ellipse cx="448" cy="740" rx="12" ry="6" transform="rotate(20 448 740)"/><ellipse cx="188" cy="910" rx="11" ry="6" transform="rotate(10 188 910)"/><ellipse cx="258" cy="790" rx="10" ry="5" transform="rotate(-40 258 790)"/></g><path d="M152 890A232 222 0 0 1 308 724" fill="none" stroke="#ffe19a" stroke-width="13" stroke-linecap="round"/></g><g class="pc burst" style="--n:8"><g transform="rotate(9 668 690)"><path fill="#0d5442" stroke="#fff0d2" stroke-width="10" stroke-linejoin="round" d="M769.0 690.0L784.2 710.5L762.9 724.5L770.2 749.0L745.4 754.9L743.8 780.4L718.5 777.5L708.4 800.9L685.5 789.5L668.0 808.0L650.5 789.5L627.6 800.9L617.5 777.5L592.2 780.4L590.6 754.9L565.8 749.0L573.1 724.5L551.8 710.5L567.0 690.0L551.8 669.5L573.1 655.5L565.8 631.0L590.6 625.1L592.2 599.6L617.5 602.5L627.6 579.1L650.5 590.5L668.0 572.0L685.5 590.5L708.4 579.1L718.5 602.5L743.8 599.6L745.4 625.1L770.2 631.0L762.9 655.5L784.2 669.5z"/><path fill="#ffb71b" d="M637.4 720.8V730.3H630.1V720.6Q616.4 719.3 607.9 712.3Q599.4 705.4 598.6 693.2H626.5Q626.8 698.1 630.1 699.8V688.3Q619.9 685.4 613.9 683.1Q607.9 680.7 603.2 675.3Q598.4 669.9 598.4 660.5Q598.4 652.9 602.6 647.3Q606.9 641.6 614.1 638.6Q621.3 635.5 630.1 635.2V625.6H637.4V635.2Q651.5 636.1 659.6 643Q667.8 649.9 668.6 662.1H640.4Q639.9 657.6 637.4 656V667.5Q641.6 668.7 641.3 668.7Q650.2 671.4 655.9 674Q661.6 676.7 665.8 681.9Q670 687.1 670 695.3Q670 702.4 666.2 708.1Q662.3 713.7 655 717.2Q647.7 720.6 637.4 720.8ZM630.1 664.5V655.1Q626.5 655.8 626.5 659.3Q626.5 662.4 630.1 664.5ZM642 695.9Q642 692.9 637.4 690.7V700.9Q642 699.9 642 695.9ZM704.3 631.9Q713.7 631.9 720.3 635Q726.9 638.2 730.2 643.7Q733.6 649.1 733.6 655.9Q733.6 664.2 729.7 668.8Q725.8 673.5 721 675.2V675.6Q735.1 680.9 735.1 695.3Q735.1 702.9 731.6 708.7Q728.1 714.5 721.5 717.6Q715 720.8 706 720.8Q690.7 720.8 681.9 713.5Q673.2 706.2 673 690.6H698.4Q698.2 694.9 699.7 697Q701.2 699.2 704.8 699.2Q706.9 699.2 708.4 697.6Q709.8 696 709.8 693.5Q709.8 690.1 707.6 688.4Q705.4 686.7 700.2 686.7H695.8V665.6H700.1Q708.1 666.1 708.1 659.2Q708.1 656.3 706.9 654.9Q705.6 653.4 703.8 653.4Q699.4 653.4 699.4 660.8H673.9Q674.3 646.7 682.1 639.3Q689.9 631.9 704.3 631.9Z"/><path fill="#fff0d2" d="M626.5 736.8V741.4H620.3V760H614.7V741.4H608.6V736.8ZM645 755.9H636.4L635 760H629.1L637.5 736.8H644L652.4 760H646.4ZM643.6 751.6 640.7 743.1 637.9 751.6ZM667 736.6Q671.1 736.6 674 738.7Q677 740.9 677.9 744.7H671.7Q671.1 743.2 669.8 742.5Q668.5 741.7 666.9 741.7Q664.3 741.7 662.7 743.5Q661.1 745.3 661.1 748.4Q661.1 751.4 662.7 753.2Q664.3 755 666.9 755Q668.5 755 669.8 754.3Q671.1 753.5 671.7 752.1H677.9Q677 755.8 674 758Q671.1 760.2 667 760.2Q663.6 760.2 660.9 758.7Q658.3 757.2 656.8 754.5Q655.3 751.8 655.3 748.4Q655.3 745 656.8 742.3Q658.3 739.6 660.9 738.1Q663.6 736.6 667 736.6ZM681.8 748.4Q681.8 745 683.4 742.2Q685 739.5 687.7 738Q690.4 736.5 693.7 736.5Q697 736.5 699.7 738Q702.4 739.5 704 742.2Q705.5 745 705.5 748.4Q705.5 751.8 704 754.5Q702.4 757.2 699.7 758.7Q697 760.2 693.7 760.2Q690.4 760.2 687.7 758.7Q685 757.2 683.4 754.5Q681.8 751.8 681.8 748.4ZM699.8 748.4Q699.8 745.3 698.1 743.5Q696.5 741.6 693.7 741.6Q690.9 741.6 689.2 743.4Q687.6 745.2 687.6 748.4Q687.6 751.4 689.2 753.3Q690.9 755.1 693.7 755.1Q696.5 755.1 698.1 753.2Q699.8 751.4 699.8 748.4ZM709.3 753.1H715.3Q715.5 754.4 716.2 755Q717 755.7 718.2 755.7Q719.5 755.7 720.2 755.1Q720.9 754.6 720.9 753.5Q720.9 752.7 720.3 752.1Q719.8 751.6 718.9 751.2Q718.1 750.8 716.5 750.4Q714.3 749.7 712.9 749Q711.4 748.3 710.4 746.9Q709.4 745.6 709.4 743.4Q709.4 740.2 711.7 738.3Q714.1 736.5 717.8 736.5Q721.7 736.5 724 738.3Q726.4 740.2 726.5 743.4H720.4Q720.4 742.3 719.6 741.7Q718.8 741 717.6 741Q716.6 741 716 741.6Q715.4 742.1 715.4 743.1Q715.4 744.3 716.4 744.9Q717.5 745.5 719.7 746.2Q722 747 723.4 747.7Q724.8 748.4 725.8 749.7Q726.8 751 726.8 753.1Q726.8 755.1 725.8 756.7Q724.8 758.3 722.9 759.3Q721 760.2 718.4 760.2Q715.8 760.2 713.8 759.4Q711.8 758.6 710.6 757Q709.4 755.3 709.3 753.1Z"/></g></g><g class="pc up" style="--n:9"><rect y="985" width="800" height="215" fill="#0d5442"/></g><g class="pc rise" style="--n:10"><path fill="#fff0d2" d="M69.4 1047.1V1055.9H83.5V1064H69.4V1073.5H85.4V1082H58.8V1038.6H85.4V1047.1ZM106.8 1072.1 114.3 1047.5H125.6L113.3 1082H100.3L88.1 1047.5H99.4ZM161.4 1067.3H137.5Q137.7 1070.5 139.6 1072.2Q141.4 1073.9 144 1073.9Q148 1073.9 149.5 1070.6H160.8Q159.9 1074 157.7 1076.7Q155.4 1079.4 152 1080.9Q148.6 1082.5 144.4 1082.5Q139.3 1082.5 135.4 1080.3Q131.4 1078.2 129.2 1074.2Q127 1070.1 127 1064.8Q127 1059.4 129.2 1055.4Q131.4 1051.3 135.3 1049.2Q139.3 1047 144.4 1047Q149.4 1047 153.3 1049.1Q157.2 1051.2 159.4 1055.1Q161.6 1059 161.6 1064.2Q161.6 1065.7 161.4 1067.3ZM150.8 1061.4Q150.8 1058.7 148.9 1057.1Q147.1 1055.5 144.3 1055.5Q141.6 1055.5 139.8 1057Q138 1058.6 137.6 1061.4ZM187.6 1047.1V1058.3H184.7Q180.8 1058.3 178.8 1060Q176.8 1061.7 176.8 1066V1082H166.2V1047.5H176.8V1053.3Q178.7 1050.4 181.4 1048.8Q184.2 1047.1 187.6 1047.1ZM227 1047.5 205.3 1098.4H194L201.9 1080.8L187.9 1047.5H199.7L207.6 1069.1L215.5 1047.5ZM270.3 1038.6V1047.1H252.6V1056.2H265.8V1064.5H252.6V1082H242.1V1038.6ZM296.3 1047.1V1058.3H293.4Q289.4 1058.3 287.5 1060Q285.5 1061.7 285.5 1066V1082H274.9V1047.5H285.5V1053.3Q287.3 1050.4 290.1 1048.8Q292.9 1047.1 296.3 1047.1ZM299.5 1038.2Q299.5 1035.8 301.2 1034.1Q303 1032.5 305.8 1032.5Q308.5 1032.5 310.2 1034.1Q312 1035.8 312 1038.2Q312 1040.7 310.2 1042.3Q308.5 1043.9 305.8 1043.9Q303 1043.9 301.2 1042.3Q299.5 1040.7 299.5 1038.2ZM311 1047.5V1082H300.4V1047.5ZM330.9 1047Q334.3 1047 337.1 1048.4Q339.9 1049.9 341.5 1052.3V1036.3H352V1082H341.5V1077.1Q340 1079.5 337.2 1081Q334.5 1082.5 330.9 1082.5Q326.6 1082.5 323.1 1080.3Q319.7 1078.1 317.7 1074.1Q315.7 1070 315.7 1064.7Q315.7 1059.4 317.7 1055.4Q319.7 1051.3 323.1 1049.2Q326.6 1047 330.9 1047ZM333.9 1056.2Q330.8 1056.2 328.6 1058.5Q326.4 1060.7 326.4 1064.7Q326.4 1068.7 328.6 1071Q330.8 1073.3 333.9 1073.3Q337.1 1073.3 339.3 1071Q341.5 1068.7 341.5 1064.8Q341.5 1060.8 339.3 1058.5Q337.1 1056.2 333.9 1056.2ZM371.9 1047Q375.5 1047 378.3 1048.5Q381 1050 382.5 1052.4V1047.5H393.1V1082H382.5V1077.1Q381 1079.5 378.2 1081Q375.5 1082.5 371.8 1082.5Q367.6 1082.5 364.2 1080.3Q360.7 1078.1 358.7 1074.1Q356.7 1070 356.7 1064.7Q356.7 1059.4 358.7 1055.4Q360.7 1051.3 364.2 1049.2Q367.6 1047 371.9 1047ZM375 1056.2Q371.8 1056.2 369.6 1058.5Q367.4 1060.7 367.4 1064.7Q367.4 1068.7 369.6 1071Q371.8 1073.3 375 1073.3Q378.1 1073.3 380.3 1071Q382.5 1068.7 382.5 1064.8Q382.5 1060.8 380.3 1058.5Q378.1 1056.2 375 1056.2ZM435 1047.5 413.4 1098.4H402L409.9 1080.8L395.9 1047.5H407.7L415.7 1069.1L423.6 1047.5ZM449.3 1072.2 442.5 1090H435.7L439.3 1072.2ZM497.6 1046.1H478.4V1054.6Q479.6 1053.3 481.8 1052.4Q484 1051.5 486.6 1051.5Q491.3 1051.5 494.3 1053.6Q497.4 1055.7 498.8 1059.1Q500.2 1062.4 500.2 1066.3Q500.2 1073.5 496.2 1077.8Q492.1 1082 484.7 1082Q479.7 1082 476.1 1080.3Q472.4 1078.6 470.4 1075.6Q468.5 1072.5 468.3 1068.6H478.6Q479 1070.5 480.4 1071.8Q481.8 1073 484.3 1073Q487.2 1073 488.6 1071.2Q490 1069.3 490 1066.2Q490 1063.2 488.6 1061.6Q487.1 1060 484.2 1060Q482.1 1060 480.8 1061Q479.4 1062 479 1063.7H468.8V1036.8H497.6ZM537.6 1073V1082H532.2Q526.4 1082 523.2 1079.2Q520 1076.4 520 1070V1056.3H515.8V1047.5H520V1039.1H530.6V1047.5H537.5V1056.3H530.6V1070.1Q530.6 1071.7 531.3 1072.4Q532.1 1073 533.8 1073ZM540.4 1064.8Q540.4 1059.4 542.7 1055.4Q545.1 1051.3 549.2 1049.2Q553.3 1047 558.3 1047Q563.4 1047 567.5 1049.2Q571.5 1051.3 573.9 1055.4Q576.2 1059.4 576.2 1064.8Q576.2 1070.1 573.9 1074.1Q571.5 1078.2 567.4 1080.3Q563.3 1082.5 558.2 1082.5Q553.1 1082.5 549.1 1080.3Q545 1078.2 542.7 1074.2Q540.4 1070.1 540.4 1064.8ZM565.5 1064.8Q565.5 1060.6 563.4 1058.4Q561.3 1056.2 558.3 1056.2Q555.2 1056.2 553.2 1058.4Q551.1 1060.6 551.1 1064.8Q551.1 1068.9 553.2 1071.1Q555.2 1073.3 558.2 1073.3Q561.2 1073.3 563.4 1071.1Q565.5 1068.9 565.5 1064.8ZM609.1 1073.7Q612.4 1073.7 613.7 1070.8Q615.1 1067.8 615.1 1061.3Q613.7 1063.2 611.4 1064.3Q609.1 1065.3 606.1 1065.3Q602.2 1065.3 599.1 1063.7Q596 1062 594.3 1058.8Q592.5 1055.6 592.5 1050.9Q592.5 1046.3 594.4 1042.9Q596.3 1039.5 599.8 1037.7Q603.2 1035.8 608 1035.8Q617.1 1035.8 620.8 1041.5Q624.4 1047.2 624.4 1058.3Q624.4 1066.3 623 1071.5Q621.5 1076.7 618.1 1079.5Q614.7 1082.2 608.7 1082.2Q604 1082.2 600.7 1080.3Q597.4 1078.5 595.7 1075.4Q593.9 1072.4 593.7 1068.8H603.4Q604.4 1073.7 609.1 1073.7ZM614.2 1051.1Q614.2 1048.1 612.6 1046.5Q611 1044.9 608.3 1044.9Q605.6 1044.9 604 1046.6Q602.4 1048.2 602.4 1051Q602.4 1053.7 604 1055.3Q605.6 1057 608.6 1057Q611.2 1057 612.7 1055.4Q614.2 1053.8 614.2 1051.1ZM663.6 1047Q667.8 1047 671.3 1049.2Q674.7 1051.3 676.7 1055.4Q678.8 1059.4 678.8 1064.7Q678.8 1070 676.7 1074.1Q674.7 1078.1 671.3 1080.3Q667.8 1082.5 663.6 1082.5Q660 1082.5 657.2 1081Q654.5 1079.5 652.9 1077.2V1098.4H642.4V1047.5H652.9V1052.4Q654.5 1050 657.2 1048.5Q659.9 1047 663.6 1047ZM660.4 1056.2Q657.3 1056.2 655.1 1058.5Q652.9 1060.8 652.9 1064.8Q652.9 1068.7 655.1 1071Q657.3 1073.3 660.4 1073.3Q663.6 1073.3 665.8 1071Q668 1068.7 668 1064.7Q668 1060.7 665.8 1058.5Q663.6 1056.2 660.4 1056.2ZM741.4 1061.9V1082H730.9V1063.3Q730.9 1059.9 729.1 1058.1Q727.4 1056.3 724.3 1056.3Q721.2 1056.3 719.4 1058.1Q717.7 1059.9 717.7 1063.3V1082H707.2V1063.3Q707.2 1059.9 705.4 1058.1Q703.7 1056.3 700.6 1056.3Q697.5 1056.3 695.7 1058.1Q694 1059.9 694 1063.3V1082H683.4V1047.5H694V1051.8Q695.6 1049.7 698.2 1048.4Q700.8 1047.1 704 1047.1Q707.9 1047.1 711 1048.8Q714 1050.5 715.8 1053.6Q717.6 1050.7 720.7 1048.9Q723.7 1047.1 727.4 1047.1Q733.8 1047.1 737.6 1051Q741.4 1054.9 741.4 1061.9Z"/></g><g class="pc rise" style="--n:11"><path fill="#ffb71b" d="M154.8 1140.6H163.5V1144H150.6V1118.3H154.8ZM166.1 1118.2Q166.1 1117.1 166.9 1116.3Q167.7 1115.5 168.8 1115.5Q169.9 1115.5 170.7 1116.3Q171.5 1117.1 171.5 1118.2Q171.5 1119.4 170.7 1120.1Q169.9 1120.9 168.8 1120.9Q167.7 1120.9 166.9 1120.1Q166.1 1119.4 166.1 1118.2ZM170.9 1123.6V1144H166.7V1123.6ZM183.9 1140.2 189.7 1123.6H194.2L186.4 1144H181.4L173.7 1123.6H178.2ZM215.5 1135.4H200Q200.1 1137.8 201.8 1139.3Q203.4 1140.8 205.8 1140.8Q209.2 1140.8 210.6 1137.9H215.1Q214.2 1140.7 211.8 1142.5Q209.4 1144.3 205.8 1144.3Q202.8 1144.3 200.5 1143Q198.2 1141.7 196.9 1139.3Q195.6 1136.9 195.6 1133.8Q195.6 1130.6 196.9 1128.3Q198.1 1125.9 200.5 1124.6Q202.8 1123.3 205.8 1123.3Q208.7 1123.3 210.9 1124.5Q213.2 1125.8 214.4 1128.1Q215.7 1130.3 215.7 1133.3Q215.7 1134.5 215.5 1135.4ZM211.3 1132Q211.2 1129.6 209.6 1128.2Q208 1126.8 205.6 1126.8Q203.4 1126.8 201.8 1128.2Q200.3 1129.6 200 1132ZM261.8 1132V1144H257.6V1132.6Q257.6 1129.9 256.2 1128.4Q254.9 1126.9 252.5 1126.9Q250.1 1126.9 248.7 1128.4Q247.4 1129.9 247.4 1132.6V1144H243.2V1132.6Q243.2 1129.9 241.8 1128.4Q240.4 1126.9 238.1 1126.9Q235.7 1126.9 234.3 1128.4Q232.9 1129.9 232.9 1132.6V1144H228.7V1123.6H232.9V1125.9Q234 1124.7 235.6 1124Q237.1 1123.3 239 1123.3Q241.4 1123.3 243.3 1124.3Q245.2 1125.4 246.3 1127.3Q247.2 1125.5 249.2 1124.4Q251.1 1123.3 253.4 1123.3Q255.8 1123.3 257.7 1124.3Q259.6 1125.3 260.7 1127.2Q261.8 1129.2 261.8 1132ZM285.2 1123.6V1144H281V1141.6Q280 1142.9 278.4 1143.6Q276.8 1144.3 275 1144.3Q272.6 1144.3 270.7 1143.3Q268.8 1142.3 267.7 1140.3Q266.6 1138.4 266.6 1135.6V1123.6H270.8V1135Q270.8 1137.7 272.1 1139.2Q273.5 1140.6 275.9 1140.6Q278.3 1140.6 279.6 1139.2Q281 1137.7 281 1135V1123.6ZM289.3 1137.7H293.7Q293.8 1139 294.9 1139.9Q296 1140.8 297.8 1140.8Q299.5 1140.8 300.5 1140.1Q301.5 1139.4 301.5 1138.3Q301.5 1137.2 300.4 1136.6Q299.3 1136.1 296.9 1135.4Q294.6 1134.8 293.2 1134.2Q291.8 1133.6 290.7 1132.4Q289.6 1131.2 289.6 1129.2Q289.6 1127.5 290.6 1126.2Q291.6 1124.8 293.4 1124.1Q295.2 1123.3 297.5 1123.3Q301 1123.3 303.1 1125Q305.2 1126.8 305.4 1129.8H301.2Q301 1128.5 300 1127.6Q299 1126.8 297.3 1126.8Q295.7 1126.8 294.8 1127.5Q293.9 1128.1 293.9 1129.1Q293.9 1129.9 294.5 1130.5Q295.1 1131 295.9 1131.4Q296.8 1131.7 298.5 1132.2Q300.7 1132.8 302.1 1133.4Q303.5 1134 304.6 1135.2Q305.6 1136.3 305.6 1138.3Q305.6 1140 304.7 1141.4Q303.7 1142.8 301.9 1143.6Q300.2 1144.3 297.8 1144.3Q295.4 1144.3 293.5 1143.5Q291.6 1142.6 290.5 1141.1Q289.4 1139.6 289.3 1137.7ZM309.3 1118.2Q309.3 1117.1 310 1116.3Q310.8 1115.5 312 1115.5Q313.1 1115.5 313.8 1116.3Q314.6 1117.1 314.6 1118.2Q314.6 1119.4 313.8 1120.1Q313.1 1120.9 312 1120.9Q310.8 1120.9 310 1120.1Q309.3 1119.4 309.3 1118.2ZM314 1123.6V1144H309.8V1123.6ZM327.8 1123.3Q331.5 1123.3 333.9 1125Q336.3 1126.8 337.2 1130.1H332.6Q332.1 1128.5 330.9 1127.7Q329.6 1126.8 327.8 1126.8Q325.2 1126.8 323.7 1128.7Q322.1 1130.5 322.1 1133.8Q322.1 1137.1 323.7 1138.9Q325.2 1140.8 327.8 1140.8Q331.5 1140.8 332.6 1137.6H337.2Q336.3 1140.7 333.9 1142.5Q331.4 1144.3 327.8 1144.3Q324.9 1144.3 322.6 1143Q320.4 1141.7 319.1 1139.3Q317.8 1136.9 317.8 1133.8Q317.8 1130.6 319.1 1128.3Q320.4 1125.9 322.6 1124.6Q324.9 1123.3 327.8 1123.3ZM340 1141.6Q340 1140.4 340.8 1139.6Q341.6 1138.9 342.7 1138.9Q343.9 1138.9 344.6 1139.6Q345.4 1140.4 345.4 1141.6Q345.4 1142.7 344.6 1143.5Q343.9 1144.3 342.7 1144.3Q341.6 1144.3 340.8 1143.5Q340 1142.7 340 1141.6ZM377.6 1137.1Q377.6 1139 376.5 1140.6Q375.5 1142.2 373.6 1143.1Q371.7 1144 369.1 1144H358.8V1118.3H368.6Q371.3 1118.3 373.2 1119.2Q375 1120.1 376 1121.6Q377 1123.1 377 1124.9Q377 1127.1 375.8 1128.6Q374.6 1130.1 372.6 1130.8Q374.7 1131.2 376.1 1133Q377.6 1134.8 377.6 1137.1ZM363.1 1129.1H368.3Q370.3 1129.1 371.5 1128.1Q372.7 1127.2 372.7 1125.4Q372.7 1123.7 371.5 1122.7Q370.3 1121.7 368.3 1121.7H363.1ZM373.3 1136.6Q373.3 1134.8 372 1133.6Q370.8 1132.5 368.6 1132.5H363.1V1140.6H368.8Q370.9 1140.6 372.1 1139.5Q373.3 1138.5 373.3 1136.6ZM392.1 1123.3V1127.6H391Q388.5 1127.6 387.3 1128.9Q386 1130.2 386 1133.3V1144H381.8V1123.6H386V1126.6Q386.9 1125 388.5 1124.1Q390 1123.3 392.1 1123.3ZM395.1 1118.2Q395.1 1117.1 395.8 1116.3Q396.6 1115.5 397.8 1115.5Q398.9 1115.5 399.6 1116.3Q400.4 1117.1 400.4 1118.2Q400.4 1119.4 399.6 1120.1Q398.9 1120.9 397.8 1120.9Q396.6 1120.9 395.8 1120.1Q395.1 1119.4 395.1 1118.2ZM399.8 1123.6V1144H395.6V1123.6ZM423.7 1132V1144H419.5V1132.6Q419.5 1129.9 418.1 1128.4Q416.7 1126.9 414.4 1126.9Q412 1126.9 410.6 1128.4Q409.2 1129.9 409.2 1132.6V1144H405V1123.6H409.2V1125.9Q410.3 1124.7 411.9 1124Q413.5 1123.3 415.3 1123.3Q417.7 1123.3 419.6 1124.3Q421.5 1125.3 422.6 1127.2Q423.7 1129.2 423.7 1132ZM443.9 1126.6V1123.6H448.2V1144.3Q448.2 1147.1 447 1149.3Q445.8 1151.5 443.6 1152.8Q441.3 1154.1 438.2 1154.1Q434.1 1154.1 431.4 1152.1Q428.6 1150.2 428.2 1146.8H432.4Q432.9 1148.4 434.5 1149.4Q436.1 1150.4 438.2 1150.4Q440.8 1150.4 442.4 1148.8Q443.9 1147.3 443.9 1144.3V1140.9Q442.9 1142.4 441 1143.4Q439.2 1144.3 436.9 1144.3Q434.2 1144.3 432 1143Q429.8 1141.6 428.5 1139.2Q427.3 1136.8 427.3 1133.7Q427.3 1130.6 428.5 1128.3Q429.8 1125.9 432 1124.6Q434.2 1123.3 436.9 1123.3Q439.2 1123.3 441.1 1124.2Q442.9 1125.2 443.9 1126.6ZM437.8 1126.9Q436.1 1126.9 434.7 1127.7Q433.3 1128.5 432.4 1130.1Q431.6 1131.6 431.6 1133.7Q431.6 1135.8 432.4 1137.4Q433.3 1139 434.7 1139.8Q436.2 1140.7 437.8 1140.7Q439.4 1140.7 440.8 1139.9Q442.2 1139 443.1 1137.5Q443.9 1135.9 443.9 1133.8Q443.9 1131.7 443.1 1130.1Q442.2 1128.6 440.8 1127.8Q439.4 1126.9 437.8 1126.9ZM467.5 1127.1V1138.3Q467.5 1139.5 468.1 1140Q468.6 1140.5 469.9 1140.5H472.5V1144H469.2Q466.3 1144 464.8 1142.7Q463.3 1141.3 463.3 1138.3V1127.1H460.9V1123.6H463.3V1118.5H467.5V1123.6H472.5V1127.1ZM494.7 1132V1144H490.5V1132.6Q490.5 1129.9 489.1 1128.4Q487.7 1126.9 485.4 1126.9Q483 1126.9 481.6 1128.4Q480.2 1129.9 480.2 1132.6V1144H476V1116.6H480.2V1126Q481.3 1124.7 483 1124Q484.6 1123.3 486.6 1123.3Q488.9 1123.3 490.7 1124.3Q492.6 1125.3 493.6 1127.2Q494.7 1129.2 494.7 1132ZM518.2 1135.4H502.6Q502.8 1137.8 504.4 1139.3Q506.1 1140.8 508.4 1140.8Q511.8 1140.8 513.2 1137.9H517.8Q516.9 1140.7 514.4 1142.5Q512 1144.3 508.4 1144.3Q505.5 1144.3 503.2 1143Q500.9 1141.7 499.6 1139.3Q498.3 1136.9 498.3 1133.8Q498.3 1130.6 499.5 1128.3Q500.8 1125.9 503.1 1124.6Q505.4 1123.3 508.4 1123.3Q511.3 1123.3 513.6 1124.5Q515.8 1125.8 517.1 1128.1Q518.3 1130.3 518.3 1133.3Q518.3 1134.5 518.2 1135.4ZM513.9 1132Q513.9 1129.6 512.3 1128.2Q510.6 1126.8 508.2 1126.8Q506.1 1126.8 504.5 1128.2Q503 1129.6 502.7 1132ZM539.9 1127.1H536.1V1144H531.9V1127.1H529.5V1123.6H531.9V1122.2Q531.9 1118.7 533.8 1117Q535.6 1115.4 539.6 1115.4V1119Q537.7 1119 536.9 1119.7Q536.1 1120.4 536.1 1122.2V1123.6H539.9ZM551.5 1123.3Q553.9 1123.3 555.7 1124.2Q557.5 1125.2 558.6 1126.6V1123.6H562.8V1144H558.6V1141Q557.5 1142.4 555.6 1143.4Q553.8 1144.3 551.4 1144.3Q548.8 1144.3 546.6 1143Q544.4 1141.6 543.2 1139.2Q541.9 1136.8 541.9 1133.7Q541.9 1130.6 543.2 1128.3Q544.4 1125.9 546.6 1124.6Q548.8 1123.3 551.5 1123.3ZM552.4 1126.9Q550.8 1126.9 549.4 1127.7Q547.9 1128.5 547.1 1130.1Q546.2 1131.6 546.2 1133.7Q546.2 1135.8 547.1 1137.4Q547.9 1139 549.4 1139.8Q550.8 1140.7 552.4 1140.7Q554 1140.7 555.4 1139.9Q556.8 1139 557.7 1137.5Q558.6 1135.9 558.6 1133.8Q558.6 1131.7 557.7 1130.1Q556.8 1128.6 555.4 1127.8Q554 1126.9 552.4 1126.9ZM601.1 1132V1144H596.9V1132.6Q596.9 1129.9 595.5 1128.4Q594.2 1126.9 591.8 1126.9Q589.4 1126.9 588 1128.4Q586.6 1129.9 586.6 1132.6V1144H582.5V1132.6Q582.5 1129.9 581.1 1128.4Q579.7 1126.9 577.4 1126.9Q575 1126.9 573.6 1128.4Q572.2 1129.9 572.2 1132.6V1144H568V1123.6H572.2V1125.9Q573.3 1124.7 574.8 1124Q576.4 1123.3 578.2 1123.3Q580.7 1123.3 582.6 1124.3Q584.5 1125.4 585.6 1127.3Q586.5 1125.5 588.5 1124.4Q590.4 1123.3 592.7 1123.3Q595.1 1123.3 597 1124.3Q598.9 1125.3 600 1127.2Q601.1 1129.2 601.1 1132ZM605.5 1118.2Q605.5 1117.1 606.3 1116.3Q607.1 1115.5 608.2 1115.5Q609.3 1115.5 610.1 1116.3Q610.9 1117.1 610.9 1118.2Q610.9 1119.4 610.1 1120.1Q609.3 1120.9 608.2 1120.9Q607.1 1120.9 606.3 1120.1Q605.5 1119.4 605.5 1118.2ZM610.3 1123.6V1144H606.1V1123.6ZM619.7 1116.6V1144H615.5V1116.6ZM643.2 1123.6 630.7 1153.6H626.3L630.5 1143.7L622.5 1123.6H627.2L632.9 1139.2L638.9 1123.6ZM645 1141.6Q645 1140.4 645.8 1139.6Q646.6 1138.9 647.7 1138.9Q648.8 1138.9 649.6 1139.6Q650.4 1140.4 650.4 1141.6Q650.4 1142.7 649.6 1143.5Q648.8 1144.3 647.7 1144.3Q646.6 1144.3 645.8 1143.5Q645 1142.7 645 1141.6Z"/></g></svg>';
+
+/* Name, year it was posed, month AI solved it */
+const MATH = [['Unit distance problem', 1946, 'May'], ['Jacobian conjecture', 1939, 'July'], ['Riemann hypothesis', 1859, 'November']];
+
+// Bars with a name above and a value at the end: name, value, share of the full width, time to draw, delay, hue
+const bars = (host, list) => {
+  host.classList.add('cost');
+  list.forEach(([n, v, part, t, d, hue]) => {
+    const row = el('section'), p = el('p'), line = el('div'), bar = el('i'), b = el('b');
+    p.textContent = n; b.textContent = v; line.style.cssText = `--part:${part};--t:${t};--d:${d}`; if (hue) bar.style.background = `var(--${hue})`; line.append(bar, b); row.append(p, line); host.append(row);
+  });
+};
+
+// One post as a card. Text between stars lights up.
+const note = (host, post) => {
+  const card = el('article'), head = el('header'), pic = el('img'), who = el('div'), name = el('strong'), at = el('span'), foot = el('footer');
+  pic.src = media(post.pic); pic.alt = ''; name.textContent = post.name; at.textContent = post.at; foot.textContent = post.foot;
+  const tick = svg('svg', { viewBox: '0 0 24 24', 'aria-label': 'Verified' }, name); svg('path', { fill: '#1d9bf0', d: 'M12 1.2l2.6 2 3.2-.3 1.1 3.1 2.8 1.7-.9 3.1.9 3.1-2.8 1.7-1.1 3.1-3.2-.3-2.6 2-2.6-2-3.2.3-1.1-3.1-2.8-1.7.9-3.1-.9-3.1L5.100 6l1.100-3.100 3.200.300z' }, tick); svg('path', { fill: 'none', stroke: '#fff', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d: 'm8.200 11 2.700 2.700 5-5.400' }, tick);
+  who.append(name, at); head.append(pic, who); const mark = svg('svg', { viewBox: '0 0 24 24', class: 'x', 'aria-label': 'X' }, head); svg('path', { d: 'M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z' }, mark);
+  card.append(head); let k = 0;
+  post.text.forEach(t => { const line = el('p'); t.split('*').forEach((bit, i) => { if (i % 2) { const b = el('b'); b.textContent = bit; b.style.setProperty('--d', k++ * .55 + 's'); line.append(b); } else line.append(bit); }); card.append(line); }); if (post.foot) card.append(foot); host.append(card);
+};
+
+// A word and its meaning, set like a dictionary entry
+const entry = (host, word, kind, meaning, aside) => {
+  host.classList.add('entry'); const box = el('div');
+  [['strong', word], ['em', kind], ['p', meaning], ['small', aside]].forEach(([t, s]) => { if (s) { const n = el(t); n.textContent = s; box.append(n); } });
+  host.append(box);
+};
+// Pictures wait until their slide is near, so they never hold up a film
+const photo = src => { const i = el('img'); i.dataset.src = media(src); i.alt = ''; i.decoding = 'async'; return i; };
+
+const BOARDS = {
+  leap(host, first) {
+    if (first) return; host.replaceChildren(); host.classList.add('leap');
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
+    const x0 = W * .07, x1 = W * .93, b = H - t1 * 2.8, a = H * .07 + t2 * (slim ? 4.4 : 2.6), X = n => x0 + t1 + n / 384 * (x1 - x0 - t1 * 2), Y = v => b - (v + 1.55) / 5.2 * (b - a);
+    const g = svg('svg', { role: 'img', 'aria-label': 'What AI can solve without writing out its reasoning. Over about a year, Claude models moved ahead by one year of progress. Two months later, the unreleased Model 7 was an estimated 2 to 3 and a half years ahead.' }, host);
+    (slim ? ['What AI can solve without', 'writing out its reasoning'] : ['What AI can solve without writing out its reasoning']).forEach((t, i) => svg('text', { x: x0, y: H * .07 + t2 * (.8 + i * 1.3), class: 'soft', style: 'font-size:var(--t2)' }, g, t));
+    [1, 2, 3].forEach(n => { svg('line', { x1: x0, x2: x1, y1: Y(n), y2: Y(n), class: 'grid' }, g); svg('text', { x: x0, y: Y(n) - t1 * .6, class: 'soft', style: 'font-size:var(--t1)' }, g, n === 1 ? '1 year ahead' : n + ' years ahead'); });
+    svg('line', { x1: x0, x2: x1, y1: b, y2: b, class: 'rule' }, g);
+    svg('path', { d: `M${X(9)},${Y(-.97)}L${X(312)},${Y(-.13)}`, class: 'line', pathLength: 1, style: '--draw:1.9s;stroke:#6e6e73' }, g);
+    LEAP.forEach(([, n, v]) => svg('circle', { cx: X(n), cy: Y(v), r: slim ? 4.5 : Math.max(6, t1 * .36), class: 'was', style: `--d:${.35 + n / 312 * 1.7}s` }, g));
+    const mid = X(slim ? 130 : 158); svg('text', { x: mid, y: Y(-1.2) + t1 * .35, class: 'soft was', style: 'font-size:var(--t1);--d:1.4s' }, g, 'About a year of progress');
+    const [day, lo, hi] = MODEL7, w = Math.max(12, t2 * .62), x = X(day), e = x - w / 2 - t2 * .8, top = Y(hi);
+    svg('line', { x1: x, x2: x, y1: Y(.12), y2: Y(lo) - 1, class: 'stem', pathLength: 1 }, g);
+    svg('rect', { x: x - w / 2, y: top, width: w, height: Y(lo) - top, rx: w * .3, class: 'shot' }, g);
+    svg('text', { x: e, y: Y(2.75) + t3 * .1, class: 'big late', 'text-anchor': 'end', style: `--draw:3.5s;font-size:calc(var(--t3)*${slim ? .86 : 1.12})` }, g, '2 to 3½ years ahead');
+    svg('text', { x: e, y: Y(2.75) + t3 * .1 + t2 * 1.5, class: 'soft late', 'text-anchor': 'end', style: `--draw:3.9s;font-size:calc(var(--t2)*${slim ? .9 : 1})` }, g, 'Model 7, two months later');
+    svg('text', { x: X(9), y: b + t1 * 1.9, class: 'soft', style: 'font-size:var(--t1)' }, g, slim ? 'Nov 2025' : 'November 2025');
+    svg('text', { x: x1, y: b + t1 * 1.9, class: 'soft', 'text-anchor': 'end', style: 'font-size:var(--t1)' }, g, slim ? 'Nov 2026' : 'November 2026');
+    probe(g, host, (mx, my) => {
+      if (mx < x0 || mx > x1 || my < a || my > b + 20) return;
+      const all = [...LEAP, ['Model 7, unreleased', day, (lo + hi) / 2]], p = all.reduce((m, q) => Math.abs(X(q[1]) - mx) < Math.abs(X(m[1]) - mx) ? q : m);
+      return { x: X(p[1]), y: Y(p[2]), top: Y(p[2]) - t1 * 1.4, bottom: b, min: x0 + t1 * 6, max: x1 - t1 * 6, text: p[0] };
+    });
+  },
+
+  noise(host, first) { if (first) { host.classList.add('swarm'); const p = el('p'), b = el('b'), s = el('span'); b.textContent = '0'; s.textContent = 'new iPhone apps a day'; p.append(b, s); host.append(el('canvas'), p); } else swarm.size(host); },
+  people(host, first) { if (first) host.append(el('canvas')); else swarm.size(host); },
+
+  slop(host, first) { if (first) entry(host, 'slop', 'noun', 'Digital content of low quality that is produced usually in quantity by means of artificial intelligence.'); },
+  psychosis(host, first) { if (first) entry(host, 'AI psychosis', '', 'Losing touch with what’s real after long talks with a chatbot that keeps agreeing with you.', 'A nickname, not a medical diagnosis.'); },
+
+  signs(host, first) { if (first) { host.classList.add('signs'); [['pizza', .615], ['burger', .604], ['arepas', .705], ['tiramisu', .741]].forEach(([n, a], i) => { const p = photo(`sign-${n}.webp`); p.style.setProperty('--d', i * .22 + 's'); p.style.setProperty('--a', a); host.append(p); }); } },
+
+  flyer(host, first) {
+    if (!first) return; host.classList.add('flyers');
+    [['From an image generator', photo('flyer-slop.webp')], ['Built by an agent', el('div')]].forEach(([t, n]) => { const f = el('figure'), c = el('figcaption'); c.textContent = t; if (n.tagName === 'DIV') n.innerHTML = FLYER; f.append(c, n); host.append(f); });
+  },
+
+  switches(host, first) {
+    if (!first) return; host.classList.add('switches'); const card = el('article');
+    [['Computer use', 'Settings › Computer use › Any App', 'M4 5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM9 20h6M12 16v4'], ['Browser', 'Settings › Browser', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18']].forEach(([t, where, icon], i) => {
+      const row = el('div'), txt = el('p'), b = el('b'), s = el('span'), sw = el('i'); svg('path', { d: icon }, svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, row));
+      b.textContent = t; s.textContent = where; sw.style.setProperty('--d', .9 + i * .7 + 's'); txt.append(b, s); row.append(txt, sw); card.append(row);
+    });
+    host.append(card);
+  },
+
+  agree(host, first) { if (first) bars(host, [['A person takes your side', '100 times', .671, '1.2s', '.3s'], ['AI takes your side', '149 times', 1, '1.8s', '1.5s', 'fall']]); },
+
+  jobs(host, first) { first ? jobs.build(host) : jobs.draw(); },
+
+  growth(host, first) {
+    if (first) return; host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3');
+    const slim = W < 820, cols = slim ? 2 : 4, rows = 4 / cols, side = W * .05, gutter = slim ? 0 : t1 * 8.6, gap = slim ? W * .07 : W * .032;
+    const pw = (W - side * 2 - gutter - gap * (cols - 1)) / cols, top = H * .085, ph = (H - top) / rows;
+    const g = svg('svg', { role: 'img', 'aria-label': 'Median monthly revenue growth by yearly sales, December 2026: ' + GROWTH.map(([n, v]) => n + ' ' + minus(v[13])).join(', ') }, host);
+    const defs = svg('defs', {}, g), panels = [];
+    GROWTH.forEach(([name, v], i) => {
+      const x0 = side + gutter + (i % cols) * (pw + gap), y0 = top + ((i / cols) | 0) * ph;
+      const head = t2 + t3 * 1.25, a = y0 + head + t1 * 1.4, b = y0 + ph - t1 * (slim ? 3.4 : 2.6), Y = n => a + (2.75 - n) / (2.75 + .95) * (b - a), X = k => x0 + k / 13 * pw, zero = Y(0);
+      const pts = v.map((n, k) => [X(k), Y(n)]), path = curve(pts), fill = path + `L${X(13)},${zero}L${x0},${zero}Z`, d = `--d:${i * .16}s;`;
+      const up = svg('clipPath', { id: 'up' + i }, defs), dn = svg('clipPath', { id: 'dn' + i }, defs);
+      svg('rect', { x: x0 - 9, y: a - 20, width: pw + 18, height: zero - a + 22 }, up); svg('rect', { x: x0 - 9, y: zero + 2, width: pw + 18, height: b - zero + 30 }, dn);
+      svg('text', { x: x0, y: y0 + t2 * .8, class: 'soft', style: 'font-size:var(--t2)' }, g, name);
+      svg('text', { x: x0 - t3 * .04, y: y0 + t2 + t3 * 1.02, class: 'big late', style: d + 'font-size:var(--t3)' }, g, minus(v[13]));
+      [['up', 'grow'], ['dn', 'fall']].forEach(([c, hue]) => {
+        const h = svg('g', { 'clip-path': `url(#${c}${i})` }, g);
+        svg('path', { d: fill, class: 'area', style: d + `fill:var(--${hue})` }, h);
+        svg('path', { d: path, class: 'line', pathLength: 1, style: d + `stroke:var(--${hue})` }, h);
+      });
+      svg('line', { x1: x0, x2: x0 + pw, y1: zero, y2: zero, class: 'rule' }, g);
+      svg('circle', { cx: X(13), cy: Y(v[13]), r: 6.5, class: 'dot-end', style: d + 'fill:var(--fall)' }, g);
+      if (!slim || i > 1) {
+        svg('text', { x: x0, y: b + t1 * 1.9, class: 'soft', style: 'font-size:var(--t1)' }, g, slim ? 'Nov' : 'Nov 2025');
+        svg('text', { x: x0 + pw, y: b + t1 * 1.9, class: 'soft', 'text-anchor': 'end', style: 'font-size:var(--t1)' }, g, 'Dec');
+      }
+      panels.push({ x0, y0, v, X, Y, a, b });
+      if (!i && !slim) [['Yearly sales', y0 + t2 * .8], ['Monthly growth', y0 + t2 + t3 * 1.02], ['Growing', zero - t1 * .7], ['Shrinking', zero + t1 * 1.35]]
+        .forEach(([t, y]) => svg('text', { x: side, y, class: 'soft', style: 'font-size:var(--t1)' }, g, t));
+    });
+    probe(g, host, (x, y) => {
+      const p = panels.find(p => x > p.x0 - 8 && x < p.x0 + pw + 8 && y > p.a - 20 && y < p.b + 20); if (!p) return;
+      const k = Math.max(0, Math.min(13, Math.round((x - p.x0) / pw * 13)));
+      return { x: p.X(k), y: p.Y(p.v[k]), top: p.a, bottom: p.b, min: p.x0 + t1 * 5, max: p.x0 + pw - t1 * 5, text: `${MONTHS[(k + 10) % 12]} ${minus(p.v[k])}` };
+    });
+  },
+
+  stock(host, first) {
+    if (first) return; host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
+    const x0 = W * .07, x1 = W * (slim ? .83 : .88), a = H * .13, b = H - t1 * 2.6, last = SHARES[SHARES.length - 1], X = n => x0 + n / last[0] * (x1 - x0), Y = n => b - n / 165 * (b - a);
+    const g = svg('svg', { role: 'img', 'aria-label': `ServiceNow share price: $${Math.round(SHARES[0][1])} on December 31, 2025, $${Math.round(last[1])} on December 21, 2026` }, host);
+    const path = 'M' + SHARES.map(([n, v]) => X(n) + ',' + Y(v)).join('L');
+    svg('path', { d: path + `L${X(last[0])},${b}L${x0},${b}Z`, class: 'veil', fill: 'url(#veil)' }, g);
+    const tint = svg('linearGradient', { id: 'veil', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('defs', {}, g));
+    [[0, .3], [1, 0]].forEach(([o, k]) => svg('stop', { offset: o, style: `stop-color:var(--fall);stop-opacity:${k}` }, tint));
+    svg('line', { x1: x0, x2: x1, y1: b, y2: b, class: 'rule' }, g);
+    svg('path', { d: path, class: 'line', pathLength: 1, style: 'stroke:var(--fall)' }, g);
+    [[1, 'Jan'], [91, 'Apr'], [182, 'Jul'], [274, 'Oct']].forEach(([n, t]) => svg('text', { x: X(n), y: b + t1 * 1.9, class: 'soft', style: 'font-size:var(--t1)' }, g, t));
+    svg('circle', { cx: X(last[0]), cy: Y(last[1]), r: 7, class: 'dot-end', style: 'fill:var(--fall)' }, g);
+    svg('text', { x: x0, y: Y(SHARES[0][1]) - t2 * .9, class: 'big', style: 'font-size:var(--t2)' }, g, '$' + Math.round(SHARES[0][1]));
+    svg('text', { x: X(last[0]) + t2 * .8, y: Y(last[1]) + t2 * .35, class: 'big late', style: 'font-size:var(--t2)' }, g, '$' + Math.round(last[1]));
+    const fall = SHARES.findIndex(p => p[0] === 302), fx = X(302), fy = (Y(SHARES[fall - 1][1]) + Y(SHARES[fall][1])) / 2;
+    const note = svg('g', { class: 'late', style: '--d:.35s' }, g);
+    svg('text', { x: fx + t2 * .7, y: fy - t2 * .55, class: 'big', style: 'font-size:var(--t2)' }, note, slim ? '−27%' : '−27% in a day');
+    svg('text', { x: fx + t2 * .7, y: fy + t1 * .75, class: 'soft', style: 'font-size:var(--t1)' }, note, slim ? 'October 29' : 'October 29, its worst ever');
+    probe(g, host, (x, y) => {
+      if (x < x0 - 8 || x > x1 + 8 || y < a - 20 || y > b + 20) return;
+      const n = (x - x0) / (x1 - x0) * last[0], p = SHARES.reduce((m, q) => Math.abs(q[0] - n) < Math.abs(m[0] - n) ? q : m), day = new Date(Date.UTC(2025, 11, 31 + p[0]));
+      return { x: X(p[0]), y: Y(p[1]), top: a, bottom: b, min: x0 + t1 * 5, max: x1 - t1 * 3, text: `${MONTHS[day.getUTCMonth()]} ${day.getUTCDate()}  $${p[1].toFixed(0)}` };
+    });
+  },
+
+  cost(host, first) { if (first) bars(host, [['AI coding plan', '$100 a month', .02, '.5s', '.3s'], ['Developer', '$5,000 a month', 1, '2.6s', '1.2s']]); },
+  cash(host, first) { if (first) bars(host, [['Reported in 2025', '45', .5, '1.3s', '.3s'], ['Reported in 2026', '90', 1, '2.6s', '1.2s', 'fall']]); },
+  pay(host, first) { if (first) bars(host, [['Training robots from Los Angeles', '$40 an hour', 1, '2.6s', '.3s'], ['Training robots from India', '$2.62 an hour', .0655, '.5s', '2.1s']]); },
+
+  cves(host, first) {
+    if (first) return; host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
+    const x0 = W * .09, x1 = W * .91, b = H - t1 * 2.8, top = H * .07 + t2 + t3 * (slim ? 2.1 : 1.5), step = (x1 - x0) / CVES.length, w = step * .64, Y = n => b - n / 124842 * (b - top), say = n => n.toLocaleString('en-US');
+    const g = svg('svg', { role: 'img', 'aria-label': 'Software security flaws made public each year. ' + CVES.map(([y, n]) => `${y}: ${say(n)}`).join('. ') }, host);
+    svg('text', { x: x0, y: H * .07 + t2, class: 'soft', style: `font-size:calc(var(--t2)*${slim ? .9 : 1})` }, g, 'Software security flaws made public each year');
+    CVES.forEach(([year, n], i) => {
+      const x = x0 + step * i + (step - w) / 2, y = Y(n), h = b - y, r = Math.min(6, w / 4, h), end = CVES.length - 1 - i, d = i * .06 + (end ? 0 : .35), t = end ? .7 : 1.5;
+      svg('path', { d: `M${x},${b}v${r - h}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z`, class: 'bar', style: `--d:${d}s;--t:${t}s;fill:var(--${end ? 'grow' : 'fall'})` }, g);
+      if (!slim || end % 2 === 0) svg('text', { x: x + w / 2, y: b + t1 * 1.9, class: 'soft', 'text-anchor': 'middle', style: 'font-size:var(--t1)' }, g, year);
+      if (end < 2) svg('text', { x: slim ? x + w : x + w / 2, y: y - t1 * .8, class: 'big late', 'text-anchor': slim ? 'end' : 'middle', style: `--draw:${t - .2}s;--d:${d}s;font-size:var(--${end ? 't2' : 't3'})` }, g, say(n));
+    });
+    svg('line', { x1: x0, x2: x1, y1: b, y2: b, class: 'rule' }, g);
+    probe(g, host, x => { const i = Math.floor((x - x0) / step); if (i < 0 || i >= CVES.length - 2) return null; const [year, n] = CVES[i]; return { x: x0 + step * (i + .5), y: Y(n), top: Y(n) - t1 * 1.6, bottom: b, min: x0 + t1 * 4, max: x1 - t1 * 4, text: `${year}: ${say(n)}` }; });
+  },
+
+  post(host, first, d) { if (first) { host.classList.add('post'); note(host, d.post ? d.post() : POST); } },
+  thread(host, first) { if (first) { host.classList.add('post', 'thread'); THREAD.forEach(p => note(host, p)); } },
+
+
+  // Each line is the time a problem went unsolved. They all end this year.
+  math(host, first) {
+    if (first) return; host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
+    const x0 = W * .07, x1 = W * (slim ? .93 : .73), top = H * (slim ? 0 : .1), row = (H - top) / 3, X = y => x0 + (y - 1859) / 167 * (x1 - x0);
+    const g = svg('svg', { role: 'img', 'aria-label': MATH.map(([n, y, m]) => `${n}: unsolved for ${2026 - y} years, solved with AI in ${m} 2026`).join('. ') }, host);
+    MATH.forEach(([name, year, month], i) => {
+      const y = top + row * (i + (slim ? .4 : .5)), d = `--d:${i * .55}s;`, x = X(year);
+      const [r, big, end] = slim ? [x1, y + t3 * 1.35, 'end'] : [x1 + t2 * 1.1, y + t3 * .3, 'start'];      // on a phone the total sits under the line
+      svg('text', { x, y: y - t2 * .75, class: 'big veil', style: 'font-size:var(--t2)' }, g, name);
+      svg('path', { d: `M${x},${y}L${x1},${y}`, class: 'line', pathLength: 1, style: d + '--lw:4;stroke:#8e8e93' }, g);
+      svg('text', { x, y: y + t1 * 1.9, class: 'soft veil', style: 'font-size:var(--t1)' }, g, year);
+      svg('circle', { cx: x1, cy: y, r: Math.max(7, t1 * .5), class: 'dot-end', style: d + 'fill:var(--grow)' }, g);
+      svg('text', { x: r, y: big, class: 'big late', 'text-anchor': end, style: d + 'font-size:var(--t3)' }, g, 2026 - year + ' years');
+      svg('text', { x: r + (slim ? 0 : t3 * .04), y: big + t1 * 1.75, class: 'soft late', 'text-anchor': end, style: d + 'font-size:var(--t1)' }, g, 'unsolved until ' + month);
+    });
+  },
+
+  split(host, first) {
+    if (!first) return; host.classList.add('split');
+    [['Dashboards', 'Accounting'], ['Analytics', 'Payroll'], ['Small utilities', 'Databases']].forEach((pair, i) => pair.forEach((t, k) => {
+      const w = el('span', k ? '' : 'out'); w.textContent = t; w.style.setProperty('--d', i * .4 + 's'); host.append(w);
+    }));
+  },
+
+  list(host, first) {
+    if (!first) return; host.classList.add('list');
+    ['Private data', 'Compliance', 'Someone to call at 2 a.m.'].forEach((t, i) => { const w = el('span'); w.textContent = t; w.style.setProperty('--d', .2 + i * .75 + 's'); host.append(w); });
+  }
+};
+
+DECK.forEach((d, i) => {
+  const s = d.node = el('section', 'slide');
+  s.setAttribute('aria-label', d.ask || d.say);
+  if (d.jobs) {
+    s.classList.add('quiz'); s.classList.toggle('least', !!d.least);
+    const m = d.media = el('div', 'media'), box = el('div', 'picks'), unit = el('p', 'unit'), best = Math[d.least ? 'min' : 'max'](...d.jobs.map(j => j[1]));
+    d.rows = d.jobs.map(([name, n], k) => {
+      const r = el('div', n === best ? 'row win' : 'row'), b = el('button', 'pick'), tag = el('em'), num = el('b');
+      r.style.cssText = `--n:${n};--k:${k}`; tag.textContent = 'ABCD'[k]; b.append(tag, name); b.onclick = () => pick(d, k);
+      r.append(b, el('i'), num); box.append(r); return { r, num, n };
+    });
+    unit.textContent = 'AI score out of 100'; d.rows[0].r.style.position = 'relative'; d.rows[0].r.append(unit); m.append(box);
+    if (d.note) { const p = d.small = el('p', 'note'); p.textContent = d.note; m.append(p); }
+    d.top = words(el('h2', 'ask'), d.ask); d.cap = words(el('p', 'caption'), d.say); s.append(m, d.top, d.cap);
+  } else if (d.film || d.cipher || d.board) {
+    const m = d.media = el('div', 'media');
+    if (d.bare) s.classList.add('bare');
+    if (d.film) {
+      d.glow = el('canvas', 'glow'); d.glow.width = 32; d.glow.height = 18; d.glow.hidden = true;
+      const v = d.video = el('video');
+      v.playsInline = true; v.loop = !d.once; v.preload = 'none';
+      v.onended = () => { if (DECK[at] === d) { paused = true; sync(); } }; v.disablePictureInPicture = true;
+      v.addEventListener('loadedmetadata', () => fit(d));
+      m.append(d.glow, v);
+      if (d.duo) { const n = d.names = el('div', 'duo'); d.duo.forEach(t => { const p = el('p'); p.textContent = t; n.append(p); }); m.append(n); }
+    } else if (d.board) {
+      m.append(d.plot = el('div', 'board')); BOARDS[d.board](d.plot, true, d);
+    } else {
+      d.field = el('canvas', 'field'); m.append(d.field);
+    }
+    d.cap = words(el('h2', 'caption'), d.say);
+    const cue = el('div', 'cue'); svg('path', { d: 'M5 2.500v19a1 1 0 0 0 1.500.870l16-9.500a1 1 0 0 0 0-1.740l-16-9.500A1 1 0 0 0 5 2.500z' }, svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, cue));
+    s.append(m, d.board ? '' : el('div', 'shade'), d.cap, cue);
+  } else {
+    s.classList.add('statement');
+    if (d.rule) { const p = el('p', 'nth'); p.textContent = 'Rule #' + d.rule; s.append(p); s.setAttribute('aria-label', `Rule #${d.rule}: ${d.say}`); }
+    const big = words(el(d.title ? 'h1' : 'h2', 'line'), d.say); s.append(big);
+    if (d.beat) {      // two halves on their own lines, with a breath before the second one lands
+      const half = [el('span', 'half'), el('span', 'half')], all = [...big.querySelectorAll('.w')]; big.replaceChildren(...half);
+      all.forEach((w, i) => { const late = i >= d.beat; if (late) w.style.setProperty('--i', i + 9); half[+late].append(w, ' '); });
+    }
+    if (d.focus) {      // the lights start sharp and the words blurred, then the focus pulls to the words
+      s.classList.add('focus'); const sky = el('div', 'lights'), on = el('p', 'on-what'); on.textContent = 'Focus on'; big.replaceChildren();
+      LIGHTS.forEach(([x, y, r, c, o], i) => { const n = el('i'); n.style.cssText = `left:${x}%;top:${y}%;--r:${r};--c:${c};--o:${o};--k:${i * 7 % 18}`; sky.append(n); });
+      d.focus.forEach((t, i) => { const n = el('span', 'pull'); n.textContent = t; n.style.setProperty('--k', i); big.append(n, ' '); }); s.prepend(sky, on);
+    }
+    if (d.from) { const p = el('p', 'from'), i = el('img'), t = el('span'); i.src = media(FACES[d.from]); i.alt = ''; t.textContent = 'Shared by ' + d.from; p.append(i, t); s.append(p); }
+    if (d.more) { const p = el('p', 'more'); p.textContent = d.more; s.append(p); }
+  }
+  stage.append(s);
+
+  const b = d.dot = el('button', 'dot');
+  b.setAttribute('aria-label', s.getAttribute('aria-label')); b.append(el('i')); b.firstChild.append(d.bar = el('b'));
+  if (!d.film && !d.cipher) b.classList.add('still');
+  b.onclick = () => go(i);
+  dots.append(b);
+});
+
+/* ---------- Sizing ---------- */
+function fit(d) {
+  const v = d.video; if (!v.videoWidth) return;
+  if (d.bare) return;      // the film has the screen to itself
+  const a = v.videoWidth / v.videoHeight, b = innerWidth / innerHeight;
+  const whole = d.whole || Math.min(a, b) / Math.max(a, b) < .86;      // would cropping lose too much?
+  d.media.classList.toggle('fit', whole); d.media.classList.toggle('wide', whole && a > b); d.glow.hidden = !whole;
+  if (whole && a > b) {
+    const space = innerHeight - (parseFloat(d.node.style.getPropertyValue('--room')) || 200), tall = Math.min(innerWidth * .94 / a, space - innerHeight * .028);
+    const head = d.names ? d.names.offsetHeight + innerHeight * .024 : 0, mid = space / 2 + head / 2 + innerHeight * .014;
+    d.node.style.setProperty('--mid', mid + 'px');
+    if (d.names) d.names.style.top = mid - tall / 2 - head + 'px';
+  }
+}
+function measure() {
+  const base = Math.max(18, Math.min(innerWidth * .029, innerHeight * .058, 84));
+  DECK.forEach(d => {
+    if (!d.cap) return;
+    const room = innerWidth * .9;
+    const set = (n, base, grow) => {
+      n.style.setProperty('--fs', base + 'px'); const w = n.offsetWidth;
+      n.style.setProperty('--fs', (w > room ? base * room / w : base) + 'px');
+      n.style.setProperty('--big', Math.min(grow, innerWidth * .92 / Math.min(w, room)));
+    };
+    set(d.cap, base, 1.42);
+    const foot = parseFloat(getComputedStyle(d.cap).bottom), below = foot + d.cap.offsetHeight / 2;
+    d.node.style.setProperty('--room', foot + d.cap.offsetHeight + innerHeight * .032 + 'px');
+    d.cap.style.setProperty('--rise', -(innerHeight / 2 - below + innerHeight * .03) + 'px');
+    if (d.top) {
+      set(d.top, base * 1.22, 1.3); const y = d.top.offsetTop, h = d.top.offsetHeight, gap = innerHeight * .016;
+      d.node.style.setProperty('--drop', innerHeight * .47 - y - h / 2 + 'px'); d.node.style.setProperty('--under', y + h + gap + 'px');
+      d.node.style.setProperty('--head', y + h + gap + (d.small ? d.small.offsetHeight + gap : 0) + innerHeight * .02 + 'px');
+    }
+    if (d.video) fit(d);
+    if (d.board) BOARDS[d.board](d.plot);
+  });
+}
+let sizing; addEventListener('resize', () => { cancelAnimationFrame(sizing); sizing = requestAnimationFrame(measure); });
+
+/* ---------- Playback ---------- */
+function load(d, on) {
+  const v = d && d.video; if (!v) return;
+  if (on) { if (!v.src) { v.preload = 'auto'; v.src = media(d.film + '.mp4'); } }
+  else if (v.src) { v.pause(); v.removeAttribute('src'); v.load(); }
+}
+const ready = (v, then) => { if (!v || !v.src || v.readyState > 3 || v.error) return then(); const go = () => { v.removeEventListener('canplaythrough', go); v.removeEventListener('error', go); then(); }; v.addEventListener('canplaythrough', go); v.addEventListener('error', go); };
+// The film on screen loads first, then the next two, then the one before. Everything else is let go.
+function line(n, old) {
+  DECK.forEach((x, i) => { if ((i < n - 1 || i > n + 2) && x !== old) load(x, false); });
+  const rest = [n + 1, n + 2, n - 1].map(i => DECK[i]).filter(x => x && x.video);
+  load(DECK[n], true);
+  (function step(last) { ready(last, () => { if (at !== n) return; const x = rest.shift(); if (x) { load(x, true); step(x.video); } }); })(DECK[n].video);
+}
+function fade(v, to, ms, done) {
+  cancelAnimationFrame(v._f); const from = v.volume, t0 = performance.now();
+  (function step(t) {
+    const k = Math.max(0, Math.min(1, (t - t0) / ms)); v.volume = from + (to - from) * k;
+    if (k < 1) v._f = requestAnimationFrame(step); else done && done();
+  })(t0);
+}
+function start(v) {
+  v.muted = !sound;
+  const p = v.play();
+  // Browsers block sound until the first click or key press. Play silently then.
+  if (p) p.catch(e => { if (e.name === 'NotAllowedError') { v.muted = true; Live.hush(sound); v.play().catch(() => {}); } });
+}
+
+/* ---------- Quiz: the first press shows the answer, the next one moves on ---------- */
+function score(d, x) { d.rows.forEach(q => { q.r.style.setProperty('--g', Math.min(1, x / q.n)); q.num.textContent = Math.round(Math.min(q.n, x)); }); }
+function reset(d) { cancelAnimationFrame(d.race); d.phase = 0; d.node.classList.remove('tell', 'told'); d.rows.forEach(q => q.r.classList.remove('mine')); score(d, 0); }
+function settle(d) { cancelAnimationFrame(d.race); d.phase = 2; d.since = performance.now(); score(d, 100); d.node.classList.add('tell', 'told'); Live.tell(); }
+function tell(d) {
+  if (calm) return settle(d);
+  d.phase = 1; d.since = performance.now(); d.node.classList.add('tell'); Live.tell();
+  const top = Math.max(...d.rows.map(q => q.n)), from = d.since + 650;
+  (function run(t) {
+    const k = Math.max(0, Math.min(1, (t - from) / 2300)); score(d, top * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)));
+    if (k < 1) d.race = requestAnimationFrame(run); else settle(d);
+  })(d.since);
+}
+function pick(d, k) {
+  if (DECK[at] !== d || d.phase || !d.node.classList.contains('open')) return;
+  d.rows[k].r.classList.add('mine'); if (document.activeElement) document.activeElement.blur(); tell(d);
+}
+
+let since = 0;
+function go(n, swift) {
+  n = Math.max(0, Math.min(DECK.length - 1, n));
+  if (n === at) return;
+  const old = DECK[at], d = DECK[n], s = d.node, now = swift || n < at;      // going back shows the slide as you left it
+  swift = now || calm;
+  clearTimeout(timer);
+  if (old) {
+    old.node.classList.remove('on', 'busy'); old.dot.removeAttribute('aria-current'); if (old.bar) old.bar.style.transform = '';
+    if (old.video) fade(old.video, 0, 350, () => { if (DECK[at] !== old) old.video.pause(); });
+    setTimeout(() => { if (DECK[at] !== old) old.node.classList.remove('open', 'swift'); }, 720);
+  }
+  if (old && old.rows) cancelAnimationFrame(old.race);
+  if (old && old.board === 'jobs') jobs.end();
+  if (d.rows) reset(d);
+  at = n; paused = false; since = performance.now();
+  line(n, old);
+
+  s.classList.remove('open', 'busy'); s.classList.toggle('swift', !!swift);
+  if (d.bar) d.bar.style.transform = '';
+  void s.offsetWidth;
+  s.classList.add('on'); d.dot.setAttribute('aria-current', 'true');
+  DECK.slice(n, n + 7).forEach(x => x.node.querySelectorAll('img[data-src]').forEach(p => { p.src = p.dataset.src; p.removeAttribute('data-src'); }));
+  DECK.forEach((x, i) => x.dot.classList.toggle('far', Math.abs(i - Math.max(9, Math.min(DECK.length - 10, n))) > 9));
+
+  credit.classList.remove('show');
+  const name = () => { if (d.by) { credit.textContent = d.by; d.url ? credit.href = d.url : credit.removeAttribute('href'); credit.classList.add('show'); } };
+  if (d.video) { cancelAnimationFrame(d.video._f); d.video.pause(); d.video.volume = 0; if (d.video.currentTime) d.video.currentTime = 0; }
+
+  const open = () => {
+    clearTimeout(timer); s.classList.remove('busy'); s.classList.add('open'); since = performance.now();
+    if (d.video) { if (d.video.currentTime > .3) d.video.currentTime = 0; start(d.video); fade(d.video, d.vol, 700); }
+    if (d.field) cipher.begin(d.field);
+    if (d.board === 'jobs') jobs.begin();
+    if (SWARM.has(d.board)) swarm.begin(d, now);
+    name(); sync();
+  };
+  d.reveal = () => {
+    const v = d.video;
+    if (!v || v.readyState > 2 || s.classList.contains('busy')) return open();
+    // Still arriving: keep the title up until the film can play. Asking now, inside the press, lets phones play sound.
+    const then = () => { if (DECK[at] === d && s.classList.contains('busy')) open(); };
+    clearTimeout(timer); s.classList.add('busy'); Live.tell(); start(v); v.addEventListener('canplay', then, { once: true }); timer = setTimeout(then, 6000);
+  };
+  if (!d.media) timer = setTimeout(name, swift ? 60 : 900);
+  else if (now) timer = setTimeout(d.reveal, 60);
+  else if (d.rows) timer = setTimeout(d.reveal, calm ? 60 : 900 + d.ask.split(' ').length * 45);      // the other slides wait for Next
+
+  history.replaceState(null, '', n ? '?slide=' + (n + 1) : location.pathname);
+  sync();
+}
+const SWARM = new Set(['noise', 'people']);
+const waiting = () => { const d = DECK[at]; return !!d.media && !d.rows && !d.node.classList.contains('open'); };
+const next = () => {
+  const d = DECK[at], now = performance.now();
+  if (now - since < 350) return;      // a double press shouldn't skip anything
+  if (d.media && !d.node.classList.contains('open')) return d.reveal();
+  if (d.rows) {
+    if (!d.phase) return tell(d);
+    if (now - d.since < 450) return;
+    if (d.phase === 1) return settle(d);
+  }
+  go(at + 1);
+}, prev = () => go(at - 1);
+
+/* ---------- A day of new apps, one tile each, and later the people behind them ---------- */
+const swarm = (() => {
+  const APPS = 3094, HUES = ['#3a6ea5', '#7a4fa3', '#a34f6b', '#b0683a', '#3f8a6a', '#8a8a3f', '#5a5a66', '#9a3f3f', '#3f7f95', '#6a6a72'];      // 560,000 apps over 181 days
+  const SPOT = [[.5, .5], [.3, .36], [.7, .33], [.38, .7], [.64, .71], [.16, .58], [.84, .56], [.2, .2], [.5, .19], [.82, .17], [.25, .86], [.76, .88], [.5, .86], [.07, .34], [.93, .36]];
+  const TIES = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 7], [1, 5], [1, 8], [2, 8], [2, 9], [2, 6], [3, 5], [3, 10], [3, 12], [4, 12], [4, 11], [4, 6], [5, 13], [7, 13], [6, 14], [9, 14], [1, 3], [2, 4]];
+  const TINT = ['#ffb871', '#ff9d7a', '#ffd08a', '#f7a6a0', '#ffc29e'];
+  let host, c, g, w, h, tiles, step, needle, t = 0, last = 0, done = false, people = false, count;
+  const ease = k => { k = Math.max(0, Math.min(1, k)); return 1 - Math.pow(1 - k, 3); };
+  const box = (x, y, s) => { g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, s * .24); g.fill(); };
+  function setup() {
+    c = host.querySelector('canvas'); w = host.clientWidth; h = host.clientHeight; const r = Math.min(devicePixelRatio || 1, 2);
+    c.width = w * r; c.height = h * r; g = c.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0);
+    const top = people ? 0 : host.querySelector('p').offsetHeight + h * .075, H = h - top; step = Math.sqrt(w * H / APPS); let cols = Math.ceil(w / step), rows = Math.ceil(APPS / cols); step = Math.min(w / cols, H / rows);
+    const x0 = (w - cols * step) / 2; let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+    tiles = Array.from({ length: APPS }, (_, i) => ({ x: x0 + (i % cols + .5) * step, y: top + ((i / cols | 0) + .5) * step, hue: HUES[rnd() * HUES.length | 0], at: rnd(), v: rnd() }));
+    needle = tiles[(rows * .56 | 0) * cols + (cols * .69 | 0)];
+  }
+  function noise() {
+    const fill = Math.min(1, t / 2.6), found = ease((t - 3.5) / 1.1), n = Math.round(fill * fill * (3 - 2 * fill) * APPS); g.clearRect(0, 0, w, h);
+    for (const q of tiles) {
+      if (q === needle) continue; const k = ease((fill * 1.12 - q.at) / .12); if (!k) continue;
+      g.globalAlpha = k * (.92 - .52 * found); g.fillStyle = q.hue; box(q.x, q.y, step * .74 * k);
+    }
+    g.globalAlpha = 1; const k = ease((fill * 1.12 - .5) / .12);
+    if (k) { g.save(); g.shadowColor = 'rgba(255,214,120,.95)'; g.shadowBlur = 46 * found; g.fillStyle = found ? '#ffe7a8' : '#6a6a72'; box(needle.x, needle.y, step * (.74 + 1.25 * found) * k); g.restore(); }
+    const say = fill < 1 ? n.toLocaleString('en-US') : 'About 3,100'; if (count.textContent !== say) count.textContent = say;
+    return t > 4.8;
+  }
+  function crowd() {
+    const m = Math.min(w, h * 1.7), s = Math.max(15, Math.min(w * .034, h * .062)), P = SPOT.map(([x, y]) => [w / 2 + (x - .5) * Math.min(w * .9, h * 2.1), h * .07 + y * h * .88]); g.clearRect(0, 0, w, h);
+    if (t < 1.9) for (const q of tiles) { const k = Math.max(0, (t - .15 - q.v * .5) / 1), a = .42 * (1 - k); if (a > .01) { g.globalAlpha = a; g.fillStyle = q.hue; box(q.x, q.y + k * k * h * .5, step * .74); } }
+    g.lineWidth = Math.max(2, s * .085); g.lineCap = 'round'; g.strokeStyle = '#ffd9b0';
+    TIES.forEach(([a, b], i) => { const k = ease((t - 2 - i * .13) / .8); if (!k) return; const A = P[a], B = P[b]; g.globalAlpha = .5; g.beginPath(); g.moveTo(...A); g.lineTo(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k); g.stroke(); });
+    P.forEach(([x, y], i) => {
+      const k = ease((t - .9 - i * .07) / .7); if (!k) return; const r = s * k * (i ? 1 : 1.3); g.globalAlpha = 1;
+      g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, r * 1.14, 0, 7); g.fill(); g.fillStyle = TINT[i % 5]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.save(); g.clip(); g.fillStyle = '#2a1408'; g.beginPath(); g.arc(x, y - r * .2, r * .34, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, y + r * .86, r * .64, r * .56, 0, 0, 7); g.fill(); g.restore();
+    });
+    return t > 6;
+  }
+  const draw = () => { done = people ? crowd() : noise(); g.globalAlpha = 1; };
+  return {
+    begin(d, still) { host = d.plot; people = d.board === 'people'; count = host.querySelector('b'); setup(); t = calm || still ? 9 : 0; last = 0; draw(); },
+    tick(now) { if (done) return; if (last) t += Math.min(.05, (now - last) / 1000); last = now; draw(); },
+    size(n) { if (n === host) { setup(); draw(); } }
+  };
+})();
+
+/* ---------- Encryption slide: noise that resolves into plain words ---------- */
+const cipher = (() => {
+  const SECRET = 'private messages   bank transfers   passwords   medical records   family photos   love letters   tax returns   phone calls   ';
+  const NOISE = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&*+=?/<>';
+  const CYCLE = 13; let c, g, cols, rows, size, cells, t = 0, last = 0;
+  function setup(canvas) {
+    c = canvas; g = c.getContext('2d');
+    const r = Math.min(devicePixelRatio || 1, 2);
+    c.width = innerWidth * r; c.height = innerHeight * r; g.setTransform(r, 0, 0, r, 0, 0);
+    size = Math.max(18, innerWidth / 74); cols = Math.ceil(innerWidth / size); rows = Math.ceil(innerHeight / (size * 1.5));
+    cells = Array.from({ length: cols * rows }, (_, i) => {
+      const x = i % cols, y = (i / cols) | 0;
+      return { ch: SECRET[(x + y * 23) % SECRET.length], n: NOISE[(Math.random() * NOISE.length) | 0], j: Math.random(), next: Math.random() };
+    });
+    g.font = `500 ${size * .92}px Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  }
+  const ease = k => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
+  function draw() {
+    const w = innerWidth, h = innerHeight; g.clearRect(0, 0, w, h);
+    const s = t % CYCLE;
+    for (let i = 0; i < cells.length; i++) {
+      const q = cells[i], x = i % cols, y = (i / cols) | 0;
+      const lag = (x / cols) * 3.4 + (y / rows) * .8 + q.j * .9;
+      const open = ease((s - .8 - lag) / .55) * (1 - ease((s - 9 - lag * .55) / .6));
+      const edge = Math.exp(-Math.pow((s - 1 - lag) / .28, 2));
+      if ((q.next -= .016) < 0) { q.n = NOISE[(Math.random() * NOISE.length) | 0]; q.next = .12 + Math.random() * 1.6; }
+      const plain = open > .5, ch = plain ? q.ch : q.n; if (ch === ' ') continue;
+      const dim = ease((.8 - (y + .5) / rows) / .16); if (!dim) continue;      // leave the caption clear
+      const a = plain ? .16 + .62 * (open * 2 - 1) : .19 * (1 - open);
+      g.fillStyle = `rgba(245,245,247,${Math.min(1, a + edge * .5) * dim})`;
+      g.fillText(ch, (x + .5) * size, (y + .5) * size * 1.5);
+    }
+  }
+  return {
+    begin(canvas) { setup(canvas); t = calm ? 6 : 0; last = 0; draw(); },
+    tick(now) { if (!c) return; if (last) t += Math.min(.05, (now - last) / 1000); last = now; draw(); },
+    rest() { last = 0; },
+    resize() { if (c) { const k = t; setup(c); t = k; draw(); } },
+    get progress() { return (t % CYCLE) / CYCLE; }
+  };
+})();
+addEventListener('resize', () => cipher.resize());
+
+/* ---------- One loop drives progress, glow and the cipher ---------- */
+let lastGlow = 0;
+(function frame(now) {
+  const d = DECK[at];
+  if (d && d.node.classList.contains('open')) {
+    let k = null;
+    if (d.video) {
+      const v = d.video; if (v.duration) k = v.currentTime / v.duration;
+      if (!d.glow.hidden && now - lastGlow > 90 && v.readyState > 1) { lastGlow = now; const c = d.glow.getContext('2d'); c.filter = 'blur(1.6px) saturate(1.25)'; c.drawImage(v, -1, -1, 34, 20); }
+    } else if (d.field) { if (!paused && !calm) cipher.tick(now); else cipher.rest(); k = cipher.progress; }
+    if (d.board === 'jobs' && !paused) jobs.tick(now);
+    if (SWARM.has(d.board)) swarm.tick(now);
+    if (k !== null) d.bar.style.transform = `translateX(${(k - 1) * 100}%)`;
+  }
+  requestAnimationFrame(frame);
+})(0);
+
+/* ---------- Controls ---------- */
+function sync() {
+  const d = DECK[at], still = paused || waiting();
+  playBtn.disabled = !(waiting() || d.video || d.field || d.board === 'jobs'); soundBtn.disabled = false;
+  playBtn.dataset.on = still ? 0 : 1; playBtn.setAttribute('aria-label', still ? 'Play' : 'Pause');
+  soundBtn.dataset.on = sound ? 1 : 0; soundBtn.setAttribute('aria-label', sound ? 'Mute' : 'Unmute'); Live.tell();
+}
+function toggle() {
+  if (waiting()) return DECK[at].reveal();
+  const d = DECK[at]; if (!d.video && !d.field && d.board !== 'jobs') return;
+  paused = !paused;
+  if (d.video) paused ? d.video.pause() : start(d.video);
+  sync();
+}
+function mute() { sound = !sound; const v = DECK[at].video; if (v) v.muted = !sound; sync(); }
+function full() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+playBtn.onclick = toggle; soundBtn.onclick = mute; fullBtn.onclick = full;
+document.addEventListener('fullscreenchange', () => { fullBtn.dataset.on = document.fullscreenElement ? 0 : 1; fullBtn.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen'); });
+
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const onButton = e.target.closest && e.target.closest('button,a');
+  const rows = DECK[at].rows, letter = 'abcd1234'.indexOf(e.key.toLowerCase());
+  if (rows && e.key.length === 1 && letter >= 0) return pick(DECK[at], letter % 4);
+  if (e.repeat && !/^Arrow(Left|Up)$/.test(e.key)) return e.preventDefault();      // holding a key moves one step
+  switch (e.key) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case ' ': case 'Enter': if (onButton) return; next(); break;
+    case 'Home': go(0); break;
+    case 'End': go(DECK.length - 1); break;
+    case 'p': case 'P': case 'k': case 'K': toggle(); break;
+    case 'm': case 'M': mute(); break;
+    case 'f': case 'F': full(); break;
+    default: return;
+  }
+  e.preventDefault();
+});
+let downX = null;
+stage.addEventListener('pointerdown', e => { downX = e.clientX; });
+stage.addEventListener('pointerup', e => {
+  if (downX === null || e.button) return;
+  const dx = e.clientX - downX; downX = null;
+  if (e.target.closest('.finder')) return;
+  if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+  else if (e.target.closest('.pick')) return;
+  else e.clientX < innerWidth * .25 ? prev() : next();
+});
+// A slide opened by link may have started silently. Bring the sound in on first touch.
+const heard = () => { const v = DECK[at]?.video; if (v && sound) v.muted = false; Live.hush(false); };
+addEventListener('pointerdown', heard); addEventListener('keydown', e => { if (!/^(Shift|Control|Alt|Meta)$/.test(e.key)) heard(); }, true);
+// Let go of a clicked button, so the space bar turns the page instead of pressing it again
+document.addEventListener('click', e => { const a = document.activeElement; if (e.detail && a && a.closest('button,a')) a.blur(); });
+let idle; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idle); idle = setTimeout(() => document.body.classList.add('idle'), 2500); };
+addEventListener('pointermove', wake); wake();
+
+/* ---------- Begin ---------- */
+Promise.all([600, 700].map(w => document.fonts.load(w + ' 40px Inter'))).catch(() => {}).then(() => {
+  const n = parseInt(new URLSearchParams(location.search).get('slide') || location.hash.slice(1), 10);
+  measure(); Live.boot((to = (n || 1) - 1) => go(to), n > 0);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Remote</title>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preload" href="/2027/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter";src:url("/2027/fonts/Inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#f5f5f7;--dim:#98989d;--tile:#1c1c1e;--ease:cubic-bezier(.16,1,.3,1);--l:max(18px,env(safe-area-inset-left));--r:max(18px,env(safe-area-inset-right));--b:max(18px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:#000;color:var(--ink)}
+body{font-family:"Inter",-apple-system,system-ui,sans-serif;letter-spacing:-.015em;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+button,input{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;border-radius:0}
+button{cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #2997ff;outline-offset:3px}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+section{position:fixed;inset:0;height:100dvh}
+
+/* Enter the code */
+#pair{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:30px;padding:24px var(--r) max(24dvh,var(--b)) var(--l);text-align:center}
+#pair h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.04em;text-wrap:balance}
+#cells{position:relative;display:flex;gap:10px}
+#cells span{display:grid;place-items:center;width:min(17.5vw,74px);height:min(22vw,92px);border-radius:18px;background:var(--tile);font-size:min(10.5vw,44px);font-weight:600;transition:box-shadow .15s ease}
+#cells:focus-within span.now{box-shadow:0 0 0 2.5px var(--ink)}
+#cells.bad{animation:shake .4s ease}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#code{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:24px;text-transform:uppercase;caret-color:transparent}
+#hint{min-height:2.7em;max-width:19em;font-size:16px;line-height:1.35;font-weight:500;color:var(--dim);text-wrap:balance}
+
+/* The remote */
+#pad{display:grid;grid-template-rows:auto 1fr auto auto;gap:16px;padding:max(14px,env(safe-area-inset-top)) var(--r) var(--b) var(--l)}
+header{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+#link{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:500;color:var(--dim)}
+#link i{width:9px;height:9px;border-radius:50%;background:#30d158}
+#pad.off #link i{background:#ff9f0a;animation:wait .8s ease infinite alternate}@keyframes wait{to{opacity:.25}}
+#all{display:flex;align-items:center;gap:9px;height:44px;margin-right:-10px;padding:0 10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#all svg{width:22px;height:22px}
+main{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;touch-action:none}
+#title{font-size:clamp(25px,min(8.1vw,5.2dvh),52px);line-height:1.12;font-weight:700;letter-spacing:-.04em;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#then{margin-top:.8em;font-size:clamp(15px,4.2vw,20px);line-height:1.35;font-weight:500;color:var(--dim);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#note{margin-top:1em;font-size:15px;line-height:1.35;font-weight:600;color:#ffd60a}
+#picks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:20px}
+#picks button{min-height:52px;padding:8px 12px;border-radius:15px;background:var(--tile);font-size:16px;line-height:1.15;font-weight:600}
+#picks button:active{background:#3a3a3c}
+#side{display:flex;gap:10px}
+#side button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;height:56px;border-radius:18px;background:var(--tile);font-size:16px;font-weight:600;transition:background .15s ease,opacity .2s ease}
+#side button:active{background:#3a3a3c}#side button:disabled{opacity:.34}
+#side svg{width:22px;height:22px}.fill{fill:currentColor;stroke:none}
+#keys{display:grid;grid-template-columns:1fr 2.3fr;gap:10px;height:clamp(150px,36dvh,360px)}
+#keys button{position:relative;overflow:hidden;border-radius:30px;background:var(--tile);font-weight:700;letter-spacing:-.035em;touch-action:none;transition:transform .35s var(--ease),background .2s ease,opacity .2s ease}
+#keys button.hit{transform:scale(.965);transition:transform .05s linear,background .05s linear}
+#back{font-size:21px}#back.hit{background:#48484a}
+#next{background:var(--ink)!important;color:#000;font-size:clamp(30px,9vw,46px)}#next.hit{background:#c7c7cc!important}
+#keys button span{display:flex;align-items:center;justify-content:center;gap:.32em}
+#next svg{width:.8em;height:.8em}#keys button:disabled,#pad.off #keys button{opacity:.3}
+#bar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(0,0,0,.12)}#bar i{display:block;height:100%;background:#2997ff;transform-origin:0 50%;transform:scaleX(0);transition:transform .5s var(--ease)}
+
+/* Every slide, to jump around */
+#list{z-index:5;display:flex;flex-direction:column;background:#000;transform:translateY(100%);visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+#list.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+#list header{padding:max(14px,env(safe-area-inset-top)) var(--r) 8px var(--l);font-size:20px;font-weight:700}
+#list header button{height:44px;padding:0 10px;margin-right:-10px;font-size:16px;font-weight:600;color:#2997ff}
+#list ol{flex:1;overflow-y:auto;overscroll-behavior:contain;list-style:none;padding:0 calc(var(--r) - 8px) var(--b) calc(var(--l) - 8px)}
+#list li button{display:grid;grid-template-columns:2.1em 1fr;gap:6px;width:100%;min-height:52px;align-items:center;padding:11px 10px;border-radius:14px;text-align:left;font-size:16px;line-height:1.3;font-weight:500}
+#list li em{font-style:normal;color:var(--dim);font-variant-numeric:tabular-nums}
+#list li button[aria-current]{background:var(--ink);color:#000;font-weight:600}#list li button[aria-current] em{color:#636366}
+
+@media (orientation:landscape) and (max-height:520px){
+  #pad{grid-template:auto 1fr auto/1fr 1.25fr;gap:10px 18px}#pad header{grid-column:1}#keys{grid-area:1/2/4/3;height:auto}main{grid-area:2/1}#side{grid-area:3/1}#side button{height:46px}
+  #title{font-size:23px;-webkit-line-clamp:3}#picks{margin-top:8px;gap:6px}#picks button{min-height:36px;font-size:14px}#pair{padding-bottom:24px;gap:16px}
+}
+@media (min-width:700px) and (min-height:521px){#pad,#pair,#list{left:50%;right:auto;width:560px;transform:translateX(-50%)}#list{transform:translate(-50%,100%)}#list.on{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="pair" hidden>
+  <h1>Enter the code on the big screen</h1>
+  <label id="cells"><span></span><span></span><span></span><span></span><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" enterkeyhint="go" aria-label="Four letter code"></label>
+  <p id="hint" role="status"></p>
+</section>
+
+<section id="pad" class="off" hidden>
+  <header><p id="link" role="status"><i></i><span>Connecting</span></p><button id="all" aria-label="All slides"><span id="count"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4 6.500h.01M4 12h.01M4 17.500h.01"/></svg></button></header>
+  <main id="swipe"><h1 id="title"></h1><p id="then"></p><p id="note" hidden></p><div id="picks" hidden></div></main>
+  <div id="side">
+    <button id="play" disabled></button>
+    <button id="sound" disabled></button>
+  </div>
+  <div id="keys"><button id="back"><span>Back</span></button><button id="next"><span>Next</span><div id="bar"><i></i></div></button></div>
+</section>
+
+<section id="list" aria-label="All slides"><header><p>All slides</p><button id="shut">Done</button></header><ol></ol></section>
+
+<script>
+const $ = s => document.querySelector(s), BASE = '/2027';
+const ICON = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M7 4.800v14.400a.8.8 0 0 0 1.200.7l12-7.200a.8.8 0 0 0 0-1.400l-12-7.200a.8.8 0 0 0-1.200.7z"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect class="fill" x="6" y="4.500" width="4.200" height="15" rx="1.200"/><rect class="fill" x="13.800" y="4.500" width="4.200" height="15" rx="1.200"/></svg>',
+  loud: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.500v5h3.400l4.600 4.100V5.400L7.400 9.500z"/><path d="M15.400 9.200a4 4 0 0 1 0 5.600M18 6.600a7.600 7.600 0 0 1 0 10.800"/></svg>', mute: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.500v5h3.400l4.600 4.100V5.400L7.400 9.500z"/><path d="m16 9.700 4.600 4.600m0-4.600L16 14.300"/></svg>' };
+const UP = { start: 'Start', play: ICON.play + 'Play', show: 'Show', load: 'Loading', answer: 'Answer', next: 'Next', end: 'The end' };
+let ws, code = '', here = false, joined = false, deck = [], state = null, wait = 250, retry, pc, line, serial = 0, lock, shown = '';
+const me = Math.random().toString(36).slice(2, 8);
+
+/* ---------- Connection: a WebSocket always, plus a direct link to the computer when there is a route ---------- */
+function dial() {
+  clearTimeout(retry); if (ws) { ws.onclose = null; ws.close(); }
+  const mine = ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${BASE}/live`);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', code }));
+  ws.onmessage = e => { if (mine === ws) hear(JSON.parse(e.data)); };
+  ws.onclose = () => { if (mine !== ws) return; status(false, 'Reconnecting'); retry = setTimeout(dial, wait); wait = Math.min(wait * 1.7, 4000); };
+}
+function hear(m) {
+  if (m.t === 'in') {
+    joined = true; here = m.here; wait = 250; deck = m.deck || deck; pad(); if (m.state) take(m.state); status(here, here ? 'Connected' : 'Waiting for the computer');
+    try { sessionStorage.setItem('code', code); } catch {} history.replaceState(null, '', `${BASE}/remote?code=${code}`); if (here) direct();
+  } else if (m.t === 'no') {
+    // The computer may still be reconnecting too, so a remote that worked a moment ago keeps trying
+    if (joined && m.why === 'code') { status(false, 'Waiting for the computer'); ws.onclose = null; ws.close(); retry = setTimeout(dial, 1500); return; }
+    ws.onclose = null; ws.close(); enter({ code: 'That code isn’t on a screen right now. Check it and try again.', wait: 'Too many tries. Wait a minute, then try again.', full: 'Eight phones are already connected to that screen.' }[m.why], true);
+  } else if (m.t === 'state') take(m.state);
+  else if (m.t === 'deck') { deck = m.deck; draw(); }
+  else if (m.t === 'away') { here = false; status(false, 'Waiting for the computer'); }
+  else if (m.t === 'back') { here = true; status(true, 'Connected'); direct(); }
+  else if (m.t === 'pong') clearTimeout(probe);
+  else if (m.t === 'rtc') answer(m.data);
+}
+async function direct() {
+  if (!window.RTCPeerConnection) return; pc?.close(); line = null; const mine = pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }] });
+  const ch = pc.createDataChannel('remote'); ch.onopen = () => { if (mine === pc) line = ch; }; ch.onclose = () => { if (line === ch) line = null; }; ch.onmessage = e => { const m = JSON.parse(e.data); if (m.t === 'state') take(m.state); };
+  pc.onicecandidate = e => { if (e.candidate && ws.readyState === 1) ws.send(JSON.stringify({ t: 'rtc', data: { c: e.candidate } })); };
+  try { await pc.setLocalDescription(); ws.send(JSON.stringify({ t: 'rtc', data: { d: pc.localDescription } })); } catch {}
+}
+let early = [];
+async function answer(d) { try { if (d.d) { await pc.setRemoteDescription(d.d); for (const c of early.splice(0)) await pc.addIceCandidate(c); } else if (d.c) pc.remoteDescription ? await pc.addIceCandidate(d.c) : early.push(d.c); } catch {} }
+function press(a, n) {
+  const m = JSON.stringify({ t: 'do', a, n, k: me + ++serial }); let sent = false;
+  if (line && line.readyState === 'open') { line.send(m); sent = true; } if (here && ws && ws.readyState === 1) { ws.send(m); sent = true; }
+  if (sent) navigator.vibrate?.(a === 'next' ? 14 : 9); stay(); return sent;
+}
+// A phone that was locked can hold a dead connection without knowing it. Check the moment it wakes.
+let probe; const wake = () => { if (document.visibilityState !== 'visible' || !code || !joined) return; stay(true); if (!ws || ws.readyState !== 1) { wait = 250; return dial(); } clearTimeout(probe); probe = setTimeout(dial, 1200); ws.send('{"t":"ping"}'); };
+document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake); addEventListener('online', wake);
+async function stay(again) { if (!navigator.wakeLock || (lock && !lock.released && !again)) return; try { lock = await navigator.wakeLock.request('screen'); } catch {} }
+
+/* ---------- Enter the code ---------- */
+const cells = [...document.querySelectorAll('#cells span')], input = $('#code');
+function enter(why, bad) {
+  joined = false; code = ''; $('#pad').hidden = true; $('#pair').hidden = false; $('#hint').textContent = why || `Open ${location.host}${BASE} on the computer to get one.`;
+  if (bad) { const c = $('#cells'); c.classList.remove('bad'); void c.offsetWidth; c.classList.add('bad'); } input.value = ''; type(); input.focus();
+}
+function type() {
+  const v = input.value = input.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('now', i === Math.min(v.length, 3)); });
+  if (v.length === 4) { code = v; $('#hint').textContent = 'Connecting'; input.blur(); dial(); }
+}
+input.addEventListener('input', type);
+
+/* ---------- The remote ---------- */
+const set = (n, html) => { if (n.dataset.html !== html) { n.dataset.html = html; n.innerHTML = html; } };      // only ever our own labels
+function pad() { $('#pair').hidden = true; $('#pad').hidden = false; draw(); }
+function status(ok, text) { $('#pad').classList.toggle('off', !ok); $('#link span').textContent = text; }
+function take(s) { state = s; draw(); }
+function draw() {
+  const s = state; if (!s || $('#pad').hidden) return;
+  $('#title').textContent = s.n ? deck[s.n - 1] || '' : 'Ready when you are'; const coming = s.up === 'start' ? deck[0] : s.up === 'next' ? deck[s.n] : '';
+  $('#then').textContent = coming ? 'Next: ' + coming : ''; $('#count').textContent = s.n ? `${s.n} of ${s.of}` : '';
+  set($('#next span'), UP[s.up] || 'Next'); $('#next').disabled = s.up === 'end'; $('#back').disabled = s.n < 2; $('#bar i').style.transform = `scaleX(${s.n / s.of})`;
+  const p = $('#play'), v = $('#sound'); p.disabled = !s.can; v.disabled = !s.n; set(p, s.on && s.can ? ICON.pause + 'Pause' : ICON.play + 'Play'); set(v, s.sound ? ICON.loud + 'Sound on' : ICON.mute + 'Sound off');
+  $('#note').hidden = !s.hush; $('#note').textContent = s.hush ? 'Click once on the computer to turn the sound on.' : '';
+  const k = $('#picks'), names = (s.pick || []).join('|'); k.hidden = !names;
+  if (k.dataset.for !== names) { k.dataset.for = names; k.replaceChildren(...(s.pick || []).map((t, i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => press('pick', i); return b; })); }
+  const all = $('#list ol'), sign = deck.join('|');
+  if (shown !== sign) { shown = sign; all.replaceChildren(...deck.map((t, i) => { const li = document.createElement('li'), b = document.createElement('button'), n = document.createElement('em'), x = document.createElement('span'); n.textContent = i + 1; x.textContent = t; b.append(n, x); b.onclick = () => { press('go', i + 1); list(false); }; li.append(b); return li; })); }
+  all.querySelector('[aria-current]')?.removeAttribute('aria-current'); all.children[s.n - 1]?.firstChild.setAttribute('aria-current', 'true');
+}
+function list(on) { $('#list').classList.toggle('on', on); if (on) $('#list [aria-current]')?.scrollIntoView({ block: 'center' }); }
+$('#all').onclick = () => list(true); $('#shut').onclick = () => list(false);
+$('#play').onclick = () => press('play'); $('#sound').onclick = () => press('sound');
+// Act the instant a finger lands, not when it lifts
+[['#next', 'next'], ['#back', 'back']].forEach(([id, a]) => {
+  const b = $(id), up = () => b.classList.remove('hit');
+  b.addEventListener('pointerdown', e => { if (b.disabled || e.button) return; e.preventDefault(); b.classList.add('hit'); press(a); setTimeout(up, 160); });
+  b.addEventListener('click', e => { if (!e.detail) press(a); });      // keyboards and screen readers
+});
+let from = null; const sw = $('#swipe');
+sw.addEventListener('pointerdown', e => { if (!e.target.closest('button')) { from = [e.clientX, e.clientY]; sw.setPointerCapture?.(e.pointerId); } });
+sw.addEventListener('pointerup', e => { if (!from) return; const x = e.clientX - from[0], y = e.clientY - from[1]; from = null; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y) * 1.3) press(x < 0 ? 'next' : 'back'); });
+sw.addEventListener('pointercancel', () => { from = null; });
+addEventListener('keydown', e => { if ($('#pad').hidden || e.repeat) return; if (['ArrowRight', 'PageDown'].includes(e.key)) press('next'); else if (['ArrowLeft', 'PageUp'].includes(e.key)) press('back'); });
+document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('dblclick', e => e.preventDefault());
+
+let first = (new URLSearchParams(location.search).get('code') || '').toUpperCase(); if (!/^[A-Z]{4}$/.test(first)) { try { first = sessionStorage.getItem('code') || ''; } catch { first = ''; } }
+if (first) { code = first; pad(); dial(); } else enter();
+</script>
+</body>
+</html>
