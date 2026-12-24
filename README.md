@@ -6,6 +6,8 @@ A slideshow about what one year of AI looked like. Your phone is the remote.
 
 ![It's Over](deck/preview.png)
 
+[![Brought to you by JustGains](brand/justgains-banner.svg)](https://justgains.com)
+
 ## Run it
 
 ```
@@ -21,6 +23,6 @@ The slides are in [`deck/index.html`](deck/index.html), in the list called `DECK
 
 ## License
 
-The code is [MIT](LICENSE). The Inter font has [its own license](deck/fonts/OFL.txt). The clips, photos and posts belong to the people credited on each slide, so they are not in this repo.
+The code is [MIT](LICENSE). The Inter font has [its own license](deck/fonts/OFL.txt). The clips, photos and posts belong to the people credited on each slide, so they are not in this repo. The JustGains name and logo belong to JustGains.
 
 Brought to you by [justgains.com](https://justgains.com)
