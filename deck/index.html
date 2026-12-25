@@ -94,6 +94,11 @@ body.idle:has(.slide.bare.on.open) :is(nav,#dots,#tools,#credit){opacity:0;trans
 .probe.on{opacity:1}
 body.idle .probe{opacity:0}
 
+.board .area{opacity:0}
+.slide.open .area{opacity:.16;transition:opacity 1.6s ease 1.6s}
+.board .cell{fill:var(--grow)}
+.slide.open .turn{fill:var(--fall);transition:fill .5s ease var(--d)}
+
 .cost{display:flex;flex-direction:column;justify-content:center;gap:8vh;padding:4vh 9vw 0}
 .board .veil{opacity:0}
 .slide.open .veil{opacity:1;transition:opacity 1.8s ease 1.6s}
@@ -1256,6 +1261,9 @@ const DECK = [
   { board: 'cash',          say: 'European banks reported twice as many cyber incidents.', by: 'European Central Bank, December 21',      url: 'https://www.bankingsupervision.europa.eu/press/interviews/date/2026/html/ssm.in261221~7ac61f793e.en.html' },
   { board: 'post',          say: 'Europe’s central bank now says to keep some cash at home.', by: 'The Hormuz Letter, December 22',         url: X+'HormuzLetter' },
 
+  { board: 'growth',        say: 'The typical software company is now losing revenue.',    by: 'Stripe data, sales over $100K, by Mack Grenfell', url: 'https://mackgrenfell.com/writing/saas-growth-2026' },
+  { board: 'buyout',        say: 'Microsoft offered to pay 60,000 people to leave.',       by: 'InformationWeek, December 17',             url: 'https://www.informationweek.com/it-staffing-careers/2026-tech-company-layoffs' },
+
   /* Quiz: the answer is the highest score, or the lowest when `least` is set. Scores are out of 100. */
   { ask: 'Which job is most cooked by AI?', note: 'Cooked means people already use chatbots for a lot of the work.',
     jobs: [['Programmer', 31.0], ['Translator', 49.22], ['Telemarketer', 40.45], ['Historian', 46.21]],
@@ -1311,6 +1319,9 @@ const DECK = [
   { say: 'Focus on family, friends and real connections. That part isn’t over.', focus: ['Family.', 'Friends.', 'Real connections.'], more: 'That part isn’t over.' }
 ];
 
+/* Stripe's benchmarks, 48 groups of companies by size, price and customer. Median monthly revenue growth, %, November 2025 to mid December 2026 */
+const GROWTH = [.68, -.17, .84, 1.23, .53, .62, .22, .25, -.05, .08, .45, -.16, -.58, -.89], SHRINKING = [1, 19, 33, 39];      // groups shrinking, September to December
+
 const $ = s => document.querySelector(s);
 const el = (tag, cls) => Object.assign(document.createElement(tag), cls ? { className: cls } : {});
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1332,6 +1343,13 @@ const svg = (tag, at, host, text) => {
   const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const k in at) k === 'style' ? n.style.cssText = at[k] : n.setAttribute(k, at[k]);
   if (text !== undefined) n.textContent = text; if (host) host.append(n); return n;
+};
+// A curve that passes through every point and never overshoots one
+const curve = p => {
+  const n = p.length, m = [], s = [];
+  for (let i = 0; i < n - 1; i++) s[i] = (p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]);
+  for (let i = 0; i < n; i++) { const a = s[i - 1] ?? s[0], b = s[i] ?? s[n - 2]; m[i] = a * b <= 0 ? 0 : 2 * a * b / (a + b); }
+  return 'M' + p[0] + p.slice(1).map((q, i) => { const h = (q[0] - p[i][0]) / 3; return `C${p[i][0] + h},${p[i][1] + m[i] * h} ${q[0] - h},${q[1] - m[i + 1] * h} ${q}`; }).join('');
 };
 const px = (host, name) => { const t = el('i'); t.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`; host.append(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
 // Moving the pointer over a graph reads out the nearest value
@@ -1564,6 +1582,37 @@ const BOARDS = {
 
   jobs(host, first) { first ? jobs.build(host) : jobs.draw(); },
 
+  // One line for the typical company, and a dot for each of the 48 groups
+  growth(host, first) {
+    if (first) return; host.replaceChildren();
+    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
+    const x0 = W * .07, x1 = W * (slim ? .74 : .5), a = H * .07 + t2 * 2.2, b = (slim ? H * .6 : H) - t1 * 2.8, X = k => x0 + k / 13 * (x1 - x0), Y = v => a + (1.3 - v) / 2.3 * (b - a), zero = Y(0), e = x1 + t2 * .8, last = GROWTH[13];
+    const g = svg('svg', { role: 'img', 'aria-label': 'Monthly revenue growth at the typical software company went from 0.45% in September to minus 0.89% in mid December. In September 1 of 48 groups of software companies was shrinking. Now 39 are.' }, host), defs = svg('defs', {}, g);
+    svg('text', { x: x0, y: H * .07 + t2 * .8, class: 'soft', style: 'font-size:var(--t2)' }, g, 'Revenue growth each month');
+    const path = curve(GROWTH.map((v, k) => [X(k), Y(v)]));
+    [['rise', 'grow', a - 20, zero], ['sink', 'fall', zero, b + 20]].forEach(([id, hue, y, end]) => {
+      svg('rect', { x: x0 - 9, y, width: x1 - x0 + 18, height: end - y }, svg('clipPath', { id }, defs)); const h = svg('g', { 'clip-path': `url(#${id})` }, g);
+      svg('path', { d: path + `L${x1},${zero}L${x0},${zero}Z`, class: 'area', style: `fill:var(--${hue})` }, h);
+      svg('path', { d: path, class: 'line', pathLength: 1, style: `--lw:4;stroke:var(--${hue})` }, h);
+    });
+    svg('line', { x1: x0, x2: e + t1 * 4.6, y1: zero, y2: zero, class: 'rule' }, g);
+    [['Growing', -.7], ['Shrinking', 1.5]].forEach(([t, k]) => svg('text', { x: e, y: zero + t1 * k, class: 'soft', style: 'font-size:var(--t1)' }, g, t));
+    svg('circle', { cx: x1, cy: Y(last), r: 7, class: 'dot-end', style: 'fill:var(--fall)' }, g);
+    svg('text', { x: e, y: Y(last) + t2 * .35, class: 'big late', style: 'font-size:var(--t2)' }, g, '−0.89%');
+    [[0, 'Nov 2025', 'start'], [10, 'Sep', 'middle'], [13, 'Dec', 'middle']].forEach(([k, t, end]) => svg('text', { x: X(k), y: b + t1 * 1.9, class: 'soft', 'text-anchor': end, style: 'font-size:var(--t1)' }, g, t));
+    const left = slim ? x0 : W * .67, wide = slim ? 16 : 8, rows = 48 / wide, big = (slim ? H * .6 + t2 * 1.6 : H * .07) + t3 * .8, step = Math.min((W * .93 - left) / (wide - .3), (b - big - t2 * 3.1) / (rows - .3) + (slim ? H : 0)), r = step * .35;
+    svg('text', { x: left, y: big, class: 'big late', style: '--draw:4.6s;font-size:var(--t3)' }, g, '39 of 48');
+    ['groups of companies are shrinking.', 'In September, it was 1.'].forEach((t, i) => svg('text', { x: left, y: big + t2 * (1.3 + i * 1.15), class: 'soft late', style: '--draw:4.6s;font-size:calc(var(--t2)*.92)' }, g, t));
+    const top = slim ? big + t2 * 3.4 + r : b - step * (rows - 1) - r;
+    for (let i = 0; i < 48; i++) { const m = SHRINKING.findIndex(n => i < n); svg('circle', { cx: left + r + (i % wide) * step, cy: top + (i / wide | 0) * step, r, class: 'cell' + (m > 0 ? ' turn' : ''), style: m > 0 ? `--d:${(1.4 + m * .75 + (i - SHRINKING[m - 1]) * .035).toFixed(2)}s` : m ? '' : 'fill:var(--fall)' }, g); }
+    probe(g, host, (x, y) => {
+      if (x < x0 - 8 || x > x1 + 8 || y < a - 20 || y > b + 20) return; const k = Math.max(0, Math.min(13, Math.round((x - x0) / (x1 - x0) * 13))), v = GROWTH[k];
+      return { x: X(k), y: Y(v), top: a, bottom: b, min: x0 + t1 * 5, max: x1 - t1 * 2, text: new Date(Date.UTC(2025, 10 + k)).toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }) + ` ${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}%` };
+    });
+  },
+
+  // Bar lengths are shares of each company's staff
+  buyout(host, first) { if (!first) return; host.style.gap = '6vh'; bars(host, [['Microsoft offered a buyout to', '27% of staff', 1, '2.4s', '.3s', 'fall'], ['Canva cut, moved or changed the jobs of', '22% of staff', .815, '1.6s', '1.9s'], ['TurboTax’s owner laid off', '17% of staff', .63, '1.3s', '2.9s']]); },
   cash(host, first) { if (first) bars(host, [['Reported in 2025', '45', .5, '1.3s', '.3s'], ['Reported in 2026', '90', 1, '2.6s', '1.2s', 'fall']]); },
   pay(host, first) { if (first) bars(host, [['Training robots from Los Angeles', '$40 an hour', 1, '2.6s', '.3s'], ['Training robots from India', '$2.62 an hour', .0655, '.5s', '2.1s']]); },
 
