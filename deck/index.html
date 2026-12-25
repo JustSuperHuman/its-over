@@ -75,9 +75,6 @@ body.idle:has(.slide.bare.on.open) :is(nav,#dots,#tools,#credit){opacity:0;trans
 .slide.busy .cue{animation:busy 1s ease-in-out infinite alternate}
 @keyframes busy{to{opacity:.35}}
 
-/* Two names over a side-by-side film */
-.duo{position:absolute;left:3vw;right:3vw;display:grid;grid-template-columns:1fr 1fr;text-align:center;font-size:var(--t2);font-weight:600;letter-spacing:-.02em}
-
 /* Graphs and lists. They share the space above the caption. */
 :root{--t1:clamp(13px,min(1.25vw,2.2vh),30px);--t2:clamp(16px,min(1.75vw,3.1vh),44px);--t3:clamp(28px,min(3.9vw,6.9vh),104px);--grow:#338ced;--fall:#e76624;--dim:#98989d}
 .board{position:absolute;inset:0 0 var(--room,200px)}
@@ -88,11 +85,9 @@ body.idle:has(.slide.bare.on.open) :is(nav,#dots,#tools,#credit){opacity:0;trans
 .board .rule{stroke:#6e6e73;stroke-width:1}
 .board .mark{stroke:var(--dim);stroke-width:1.5}
 .board .line{fill:none;stroke-width:var(--lw,3);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1.002;stroke-dashoffset:1.002}
-.board .area{opacity:0}
 .board .late{opacity:0;transform:translateY(10px)}
 .board .dot-end{stroke:#000;stroke-width:3;opacity:0}
 .slide.open .line{stroke-dashoffset:0;transition:stroke-dashoffset var(--draw,2.8s) cubic-bezier(.45,.05,.25,1) calc(.35s + var(--d,0s))}
-.slide.open .area{opacity:.16;transition:opacity 1.6s ease calc(1.6s + var(--d,0s))}
 .slide.open .late{opacity:1;transform:none;transition:opacity .9s ease,transform 1.2s var(--ease);transition-delay:calc(var(--draw,2.8s) + var(--d,0s))}
 .slide.open .dot-end{opacity:1;transition:opacity .4s ease calc(var(--draw,2.8s) + .1s + var(--d,0s))}
 .probe{opacity:0;transition:opacity .2s;pointer-events:none}
@@ -109,16 +104,6 @@ body.idle .probe{opacity:0}
 .slide.open .cost i{transform:none;transition:transform var(--t) cubic-bezier(.5,0,.15,1) var(--d)}
 .slide.open .cost b{opacity:1;transition:opacity .7s ease calc(var(--d) + var(--t) - .25s)}
 
-.split{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:4.2vh 11vw;padding-top:4vh}
-.split span,.list span{font-size:min(5.4vw,10vh);font-weight:600;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;opacity:0}
-.split span{position:relative;justify-self:start}
-.slide.open .split span{opacity:1;transition:opacity 1s ease}
-.split .out::after{content:"";position:absolute;left:-.06em;right:-.06em;top:.6em;height:.055em;border-radius:1em;background:currentColor;transform:scaleX(0);transform-origin:0 50%}
-.slide.open .split .out{color:#6e6e73;transition:opacity 1s ease,color .9s ease calc(1.5s + var(--d))}
-.slide.open .split .out::after{transform:none;transition:transform .8s var(--glide) calc(1.3s + var(--d))}
-.list{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4.2vh;padding-top:4vh}
-.list span{transform:translateY(.3em);filter:blur(12px)}
-.slide.open .list span{opacity:1;transform:none;filter:none;transition:opacity 1s ease,transform 1.4s var(--ease),filter 1s ease;transition-delay:var(--d)}
 .slide.swift .board *,.slide.swift .board *::after{transition-duration:0s!important;transition-delay:0s!important}
 
 .board .bar{transform:scaleY(0);transform-box:fill-box;transform-origin:50% 100%}
@@ -1253,7 +1238,6 @@ const DECK = [
   { film: 'racing',         say: 'This race came from a single prompt.',                   by: 'Claude Opus 5.6, posted by @alexalbert__', url: X+'alexalbert__/status/2135115179168072052', vol: .65 },
   { film: 'localhost-game', say: 'Its maker says AI wrote this game in 50 minutes.',       by: 'Claude Opus 5.6, posted by @localhost_4173', url: X+'localhost_4173/status/2135265955614019751', vol: .5 },
   { film: 'snowboard',      say: 'This one took 12 hours and runs in a web browser.',      by: 'GPT-6.3 Astra, posted by @leo_elory',      url: X+'leo_elory/status/2134018037150023849', vol: .64 },
-  { film: 'ada-game',       say: 'An upcoming film became this game in two weeks.',        by: 'GPT-Ada by OpenAI, posted by @dummerspast39', url: X+'dummerspast39/status/2135021142918263068', vol: .43 },
   { film: 'city',           say: 'This city has 10,960 objects and took ten hours.',       by: 'Claude Opus 5.6 and Higgsfield, posted by @axultan', url: X+'axultan/status/2135136532034093296', vol: .52 },
   { film: 'avatar',         say: 'Viewers insisted the AI one was real.',                  by: 'AI avatar, posted by @EleniExp',           url: X+'EleniExp/status/2135595371657396636', vol: 1 },
 
@@ -1271,16 +1255,6 @@ const DECK = [
   { film: 'attacks',        say: '21 cyberattacks in seven weeks.',                       by: 'News channels credited on screen', vol: 1, once: true, bare: true },
   { board: 'cash',          say: 'European banks reported twice as many cyber incidents.', by: 'European Central Bank, December 21',      url: 'https://www.bankingsupervision.europa.eu/press/interviews/date/2026/html/ssm.in261221~7ac61f793e.en.html' },
   { board: 'post',          say: 'Europe’s central bank now says to keep some cash at home.', by: 'The Hormuz Letter, December 22',         url: X+'HormuzLetter' },
-
-  { say: 'Then software companies stopped growing.' },
-
-  { board: 'growth',        say: 'The typical software company is now losing revenue.',    by: 'Stripe data, sales over $100K, by Mack Grenfell', url: 'https://mackgrenfell.com/writing/saas-growth-2026' },
-  { board: 'stock',         say: 'Software giant ServiceNow lost nearly half its value.',  by: 'Yahoo Finance and CNBC, to December 21',         url: 'https://www.cnbc.com/2026/10/29/servicenow-now-earnings-q3-2026.html' },
-  { board: 'cost',          say: 'AI writes code for a fraction of what a developer costs.', by: 'Estimate by Pieter Levels, @levelsio',   url: X+'levelsio/status/2128798637958582422' },
-  { film: 'notes',          say: 'AI copied Apple Notes in the time it took to cook dinner.', by: 'OpenAI Skydive and Claude Code, by @nicbstme', url: X+'nicbstme/status/2132679570008760400', vol: 1, duo: ['Apple Notes', 'The AI’s copy'] },
-  { say: 'One founder’s AI agents decided which software to drop.',                        by: 'Posted by @phuctm97',                      url: X+'phuctm97/status/2127730410960658743' },
-  { board: 'split',         say: 'The prediction: small tools go, the essentials stay.',   by: 'Video by @thiswillblossom',                url: X+'thiswillblossom/status/2135509808664993845' },
-  { board: 'list',          say: 'People will still pay for what AI can’t replace.',       by: 'Video by @thiswillblossom',                url: X+'thiswillblossom/status/2135509808664993845' },
 
   /* Quiz: the answer is the highest score, or the lowest when `least` is set. Scores are out of 100. */
   { ask: 'Which job is most cooked by AI?', note: 'Cooked means people already use chatbots for a lot of the work.',
@@ -1337,16 +1311,6 @@ const DECK = [
   { say: 'Focus on family, friends and real connections. That part isn’t over.', focus: ['Family.', 'Friends.', 'Real connections.'], more: 'That part isn’t over.' }
 ];
 
-/* Median monthly revenue growth, %, November 2025 to mid December 2026 */
-const GROWTH = [
-  ['$100K to $500K', [.21,0,.42,.88,.06,.18,0,0,0,0,.05,-.24,-.54,-.87]],
-  ['$500K to $1M',   [1.12,0,1.03,1.42,.83,.77,.31,.39,0,.11,.68,-.09,-.53,-.86]],
-  ['$1M to $5M',     [1.33,.35,1.41,1.97,1.35,1.35,.82,1,.32,.58,.92,.14,-.03,-.4]],
-  ['Over $5M',       [2.37,1.19,2.51,2.69,2.28,2.28,1.99,1.85,1.5,1.6,1.93,.85,.32,-.09]]
-];
-/* ServiceNow closing price, as days since December 31, 2025 : dollars */
-const SHARES = '0:153.2 2:147.4 5:147.6 6:148.8 7:150.9 8:146.2 9:141.8 12:142.6 13:138.2 14:134.6 15:131.2 16:127.3 20:125.4 21:125.3 22:128.6 23:133.1 26:136.3 27:131.8 28:129.6 29:116.7 30:117.0 33:118.0 34:109.8 35:111.1 36:102.6 37:100.7 40:103.9 41:106.5 42:100.6 43:103.3 44:107.1 48:105.9 49:107.8 50:107.4 51:104.3 54:100.8 55:102.5 56:104.2 57:109.3 58:108.0 61:109.4 62:113.2 63:113.9 64:120.4 65:124.3 68:121.9 69:116.6 70:115.6 71:113.0 72:113.6 75:114.9 76:116.7 77:113.7 78:113.3 79:110.4 82:110.9 83:104.7 84:103.1 85:103.6 86:99.4 89:105.0 90:104.6 91:104.0 92:102.0 96:102.4 97:100.6 98:97.5 99:89.8 100:83.0 103:89.1 104:87.8 105:94.2 106:96.4 107:96.7 110:99.7 111:100.1 112:103.1 113:84.8 114:90.2 117:90.4 118:90.5 119:88.9 120:88.3 121:91.2 124:92.0 125:92.0 126:89.1 127:93.6 128:91.2 131:91.5 132:89.0 133:87.1 134:90.5 135:95.1 138:103.4 139:101.8 140:103.3 141:99.7 142:102.1 146:99.9 147:102.1 148:108.7 149:124.4 152:135.9 153:127.7 154:117.9 155:119.4 156:112.4 159:114.2 160:107.0 161:106.1 162:103.1 163:102.2 166:104.2 167:101.3 168:95.5 169:95.0 173:93.0 174:95.9 175:93.8 176:89.5 177:98.3 180:100.0 181:99.3 182:105.8 183:106.3 187:107.9 188:110.7 189:107.8 190:108.8 191:107.7 194:111.3 195:104.8 196:104.7 197:104.0 198:103.2 201:104.7 202:102.1 203:95.5 204:91.9 205:98.8 208:105.6 209:110.6 210:115.8 211:110.1 212:111.2 215:114.2 216:118.1 217:117.2 218:117.3 219:124.9 222:127.4 223:127.5 224:124.9 225:127.2 226:124.0 229:117.7 230:119.5 231:127.2 232:129.8 233:128.5 236:128.1 237:127.0 238:125.8 239:138.4 240:144.7 243:148.0 244:142.9 245:136.7 246:145.6 247:141.3 251:134.2 252:131.1 253:131.2 254:132.5 257:142.4 258:141.9 259:139.8 260:138.5 261:135.5 264:137.7 265:137.0 266:140.8 267:137.8 268:135.6 271:131.4 272:129.9 273:134.0 274:137.8 275:134.4 278:136.1 279:138.0 280:137.9 281:139.8 282:140.9 285:140.3 286:138.6 287:140.0 288:148.6 289:142.0 292:145.4 293:149.5 294:153.1 295:157.0 296:159.0 299:158.2 300:154.8 301:150.1 302:109.7 303:105.1 306:106.0 307:109.2 308:108.8 309:102.4 310:102.0 313:102.8 314:99.6 315:102.8 316:100.7 317:102.2 320:99.4 321:92.9 322:90.6 323:88.9 324:87.6 327:91.7 328:91.7 329:92.2 331:92.8 334:90.7 335:90.6 336:90.0 337:87.8 338:84.5 341:83.5 342:86.2 343:84.0 344:79.9 345:75.6 348:78.0 349:77.3 350:75.9 351:79.1 352:79.5 355:78.6'.split(' ').map(p => p.split(':').map(Number));
-
 const $ = s => document.querySelector(s);
 const el = (tag, cls) => Object.assign(document.createElement(tag), cls ? { className: cls } : {});
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1364,18 +1328,10 @@ const words = (host, text) => {
 };
 
 /* ---------- Graphs and lists ---------- */
-const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const svg = (tag, at, host, text) => {
   const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
   for (const k in at) k === 'style' ? n.style.cssText = at[k] : n.setAttribute(k, at[k]);
   if (text !== undefined) n.textContent = text; if (host) host.append(n); return n;
-};
-// A curve that passes through every point and never overshoots one
-const curve = p => {
-  const n = p.length, m = [], s = [];
-  for (let i = 0; i < n - 1; i++) s[i] = (p[i + 1][1] - p[i][1]) / (p[i + 1][0] - p[i][0]);
-  for (let i = 0; i < n; i++) { const a = s[i - 1] ?? s[0], b = s[i] ?? s[n - 2]; m[i] = a * b <= 0 ? 0 : 2 * a * b / (a + b); }
-  return 'M' + p[0] + p.slice(1).map((q, i) => { const h = (q[0] - p[i][0]) / 3; return `C${p[i][0] + h},${p[i][1] + m[i] * h} ${q[0] - h},${q[1] - m[i + 1] * h} ${q}`; }).join('');
 };
 const px = (host, name) => { const t = el('i'); t.style.cssText = `position:absolute;visibility:hidden;width:var(${name})`; host.append(t); const w = t.getBoundingClientRect().width; t.remove(); return w; };
 // Moving the pointer over a graph reads out the nearest value
@@ -1390,7 +1346,6 @@ const probe = (g, host, find) => {
   };
   host.onpointerleave = () => box.classList.remove('on');
 };
-const minus = n => (n < 0 ? '−' : n ? '+' : '') + Math.abs(n).toFixed(2) + '%';
 
 /* ---------- All 785 jobs: a dot each, toured one at a time, or looked up by name ---------- */
 const BANDS = [['Raw', 0, 5], ['Rare', 5, 10], ['Medium rare', 10, 14], ['Medium', 14, 25], ['Well done', 25, 35], ['Burnt', 35, 50]];
@@ -1609,70 +1564,6 @@ const BOARDS = {
 
   jobs(host, first) { first ? jobs.build(host) : jobs.draw(); },
 
-  growth(host, first) {
-    if (first) return; host.replaceChildren();
-    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3');
-    const slim = W < 820, cols = slim ? 2 : 4, rows = 4 / cols, side = W * .05, gutter = slim ? 0 : t1 * 8.6, gap = slim ? W * .07 : W * .032;
-    const pw = (W - side * 2 - gutter - gap * (cols - 1)) / cols, top = H * .085, ph = (H - top) / rows;
-    const g = svg('svg', { role: 'img', 'aria-label': 'Median monthly revenue growth by yearly sales, December 2026: ' + GROWTH.map(([n, v]) => n + ' ' + minus(v[13])).join(', ') }, host);
-    const defs = svg('defs', {}, g), panels = [];
-    GROWTH.forEach(([name, v], i) => {
-      const x0 = side + gutter + (i % cols) * (pw + gap), y0 = top + ((i / cols) | 0) * ph;
-      const head = t2 + t3 * 1.25, a = y0 + head + t1 * 1.4, b = y0 + ph - t1 * (slim ? 3.4 : 2.6), Y = n => a + (2.75 - n) / (2.75 + .95) * (b - a), X = k => x0 + k / 13 * pw, zero = Y(0);
-      const pts = v.map((n, k) => [X(k), Y(n)]), path = curve(pts), fill = path + `L${X(13)},${zero}L${x0},${zero}Z`, d = `--d:${i * .16}s;`;
-      const up = svg('clipPath', { id: 'up' + i }, defs), dn = svg('clipPath', { id: 'dn' + i }, defs);
-      svg('rect', { x: x0 - 9, y: a - 20, width: pw + 18, height: zero - a + 22 }, up); svg('rect', { x: x0 - 9, y: zero + 2, width: pw + 18, height: b - zero + 30 }, dn);
-      svg('text', { x: x0, y: y0 + t2 * .8, class: 'soft', style: 'font-size:var(--t2)' }, g, name);
-      svg('text', { x: x0 - t3 * .04, y: y0 + t2 + t3 * 1.02, class: 'big late', style: d + 'font-size:var(--t3)' }, g, minus(v[13]));
-      [['up', 'grow'], ['dn', 'fall']].forEach(([c, hue]) => {
-        const h = svg('g', { 'clip-path': `url(#${c}${i})` }, g);
-        svg('path', { d: fill, class: 'area', style: d + `fill:var(--${hue})` }, h);
-        svg('path', { d: path, class: 'line', pathLength: 1, style: d + `stroke:var(--${hue})` }, h);
-      });
-      svg('line', { x1: x0, x2: x0 + pw, y1: zero, y2: zero, class: 'rule' }, g);
-      svg('circle', { cx: X(13), cy: Y(v[13]), r: 6.5, class: 'dot-end', style: d + 'fill:var(--fall)' }, g);
-      if (!slim || i > 1) {
-        svg('text', { x: x0, y: b + t1 * 1.9, class: 'soft', style: 'font-size:var(--t1)' }, g, slim ? 'Nov' : 'Nov 2025');
-        svg('text', { x: x0 + pw, y: b + t1 * 1.9, class: 'soft', 'text-anchor': 'end', style: 'font-size:var(--t1)' }, g, 'Dec');
-      }
-      panels.push({ x0, y0, v, X, Y, a, b });
-      if (!i && !slim) [['Yearly sales', y0 + t2 * .8], ['Monthly growth', y0 + t2 + t3 * 1.02], ['Growing', zero - t1 * .7], ['Shrinking', zero + t1 * 1.35]]
-        .forEach(([t, y]) => svg('text', { x: side, y, class: 'soft', style: 'font-size:var(--t1)' }, g, t));
-    });
-    probe(g, host, (x, y) => {
-      const p = panels.find(p => x > p.x0 - 8 && x < p.x0 + pw + 8 && y > p.a - 20 && y < p.b + 20); if (!p) return;
-      const k = Math.max(0, Math.min(13, Math.round((x - p.x0) / pw * 13)));
-      return { x: p.X(k), y: p.Y(p.v[k]), top: p.a, bottom: p.b, min: p.x0 + t1 * 5, max: p.x0 + pw - t1 * 5, text: `${MONTHS[(k + 10) % 12]} ${minus(p.v[k])}` };
-    });
-  },
-
-  stock(host, first) {
-    if (first) return; host.replaceChildren();
-    const W = host.clientWidth, H = host.clientHeight, t1 = px(host, '--t1'), t2 = px(host, '--t2'), t3 = px(host, '--t3'), slim = W < 820;
-    const x0 = W * .07, x1 = W * (slim ? .83 : .88), a = H * .13, b = H - t1 * 2.6, last = SHARES[SHARES.length - 1], X = n => x0 + n / last[0] * (x1 - x0), Y = n => b - n / 165 * (b - a);
-    const g = svg('svg', { role: 'img', 'aria-label': `ServiceNow share price: $${Math.round(SHARES[0][1])} on December 31, 2025, $${Math.round(last[1])} on December 21, 2026` }, host);
-    const path = 'M' + SHARES.map(([n, v]) => X(n) + ',' + Y(v)).join('L');
-    svg('path', { d: path + `L${X(last[0])},${b}L${x0},${b}Z`, class: 'veil', fill: 'url(#veil)' }, g);
-    const tint = svg('linearGradient', { id: 'veil', x1: 0, y1: 0, x2: 0, y2: 1 }, svg('defs', {}, g));
-    [[0, .3], [1, 0]].forEach(([o, k]) => svg('stop', { offset: o, style: `stop-color:var(--fall);stop-opacity:${k}` }, tint));
-    svg('line', { x1: x0, x2: x1, y1: b, y2: b, class: 'rule' }, g);
-    svg('path', { d: path, class: 'line', pathLength: 1, style: 'stroke:var(--fall)' }, g);
-    [[1, 'Jan'], [91, 'Apr'], [182, 'Jul'], [274, 'Oct']].forEach(([n, t]) => svg('text', { x: X(n), y: b + t1 * 1.9, class: 'soft', style: 'font-size:var(--t1)' }, g, t));
-    svg('circle', { cx: X(last[0]), cy: Y(last[1]), r: 7, class: 'dot-end', style: 'fill:var(--fall)' }, g);
-    svg('text', { x: x0, y: Y(SHARES[0][1]) - t2 * .9, class: 'big', style: 'font-size:var(--t2)' }, g, '$' + Math.round(SHARES[0][1]));
-    svg('text', { x: X(last[0]) + t2 * .8, y: Y(last[1]) + t2 * .35, class: 'big late', style: 'font-size:var(--t2)' }, g, '$' + Math.round(last[1]));
-    const fall = SHARES.findIndex(p => p[0] === 302), fx = X(302), fy = (Y(SHARES[fall - 1][1]) + Y(SHARES[fall][1])) / 2;
-    const note = svg('g', { class: 'late', style: '--d:.35s' }, g);
-    svg('text', { x: fx + t2 * .7, y: fy - t2 * .55, class: 'big', style: 'font-size:var(--t2)' }, note, slim ? '−27%' : '−27% in a day');
-    svg('text', { x: fx + t2 * .7, y: fy + t1 * .75, class: 'soft', style: 'font-size:var(--t1)' }, note, slim ? 'October 29' : 'October 29, its worst ever');
-    probe(g, host, (x, y) => {
-      if (x < x0 - 8 || x > x1 + 8 || y < a - 20 || y > b + 20) return;
-      const n = (x - x0) / (x1 - x0) * last[0], p = SHARES.reduce((m, q) => Math.abs(q[0] - n) < Math.abs(m[0] - n) ? q : m), day = new Date(Date.UTC(2025, 11, 31 + p[0]));
-      return { x: X(p[0]), y: Y(p[1]), top: a, bottom: b, min: x0 + t1 * 5, max: x1 - t1 * 3, text: `${MONTHS[day.getUTCMonth()]} ${day.getUTCDate()}  $${p[1].toFixed(0)}` };
-    });
-  },
-
-  cost(host, first) { if (first) bars(host, [['AI coding plan', '$100 a month', .02, '.5s', '.3s'], ['Developer', '$5,000 a month', 1, '2.6s', '1.2s']]); },
   cash(host, first) { if (first) bars(host, [['Reported in 2025', '45', .5, '1.3s', '.3s'], ['Reported in 2026', '90', 1, '2.6s', '1.2s', 'fall']]); },
   pay(host, first) { if (first) bars(host, [['Training robots from Los Angeles', '$40 an hour', 1, '2.6s', '.3s'], ['Training robots from India', '$2.62 an hour', .0655, '.5s', '2.1s']]); },
 
@@ -1712,18 +1603,6 @@ const BOARDS = {
       svg('text', { x: r, y: big, class: 'big late', 'text-anchor': end, style: d + 'font-size:var(--t3)' }, g, 2026 - year + ' years');
       svg('text', { x: r + (slim ? 0 : t3 * .04), y: big + t1 * 1.75, class: 'soft late', 'text-anchor': end, style: d + 'font-size:var(--t1)' }, g, 'unsolved until ' + month);
     });
-  },
-
-  split(host, first) {
-    if (!first) return; host.classList.add('split');
-    [['Dashboards', 'Accounting'], ['Analytics', 'Payroll'], ['Small utilities', 'Databases']].forEach((pair, i) => pair.forEach((t, k) => {
-      const w = el('span', k ? '' : 'out'); w.textContent = t; w.style.setProperty('--d', i * .4 + 's'); host.append(w);
-    }));
-  },
-
-  list(host, first) {
-    if (!first) return; host.classList.add('list');
-    ['Private data', 'Compliance', 'Someone to call at 2 a.m.'].forEach((t, i) => { const w = el('span'); w.textContent = t; w.style.setProperty('--d', .2 + i * .75 + 's'); host.append(w); });
   }
 };
 
@@ -1751,7 +1630,6 @@ DECK.forEach((d, i) => {
       v.onended = () => { if (DECK[at] === d) { paused = true; sync(); } }; v.disablePictureInPicture = true;
       v.addEventListener('loadedmetadata', () => fit(d));
       m.append(d.glow, v);
-      if (d.duo) { const n = d.names = el('div', 'duo'); d.duo.forEach(t => { const p = el('p'); p.textContent = t; n.append(p); }); m.append(n); }
     } else if (d.board) {
       m.append(d.plot = el('div', 'board')); BOARDS[d.board](d.plot, true, d);
     } else {
@@ -1794,9 +1672,8 @@ function fit(d) {
   d.media.classList.toggle('fit', whole); d.media.classList.toggle('wide', whole && a > b); d.glow.hidden = !whole;
   if (whole && a > b) {
     const space = innerHeight - (parseFloat(d.node.style.getPropertyValue('--room')) || 200), tall = Math.min(innerWidth * .94 / a, space - innerHeight * .028);
-    const head = d.names ? d.names.offsetHeight + innerHeight * .024 : 0, mid = space / 2 + head / 2 + innerHeight * .014;
+    const mid = space / 2 + innerHeight * .014;
     d.node.style.setProperty('--mid', mid + 'px');
-    if (d.names) d.names.style.top = mid - tall / 2 - head + 'px';
   }
 }
 function measure() {
